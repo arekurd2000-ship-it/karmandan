@@ -77,7 +77,7 @@ function startFun() {
   st.appendChild(g);
 }
 const funBack = () => backTo(startFun);
-const ownedStickers = () => STICKERS.slice(0, Math.min(STICKERS.length, Math.floor(stars() / PER_STICKER)));
+const ownedStickers = () => STICKERS.slice(0, Math.min(STICKERS.length, Math.floor(bestStars() / PER_STICKER)));
 
 /* ──── 🖼️ Sticker album: place earned stickers on a scene */
 const SCENES = { garden: { icon: '🌳', deco: [['🌳', 6, 38], ['🌷', 80, 70], ['☀️', 84, 6], ['☁️', 30, 8]] },
@@ -130,7 +130,7 @@ const WARDROBE = {
 const avatarOf = k => store.get('avatar_' + k.id, { hats: '', glasses: '', pets: '', frames: '' });
 function startDress() {
   const st = screen(`👑 ${t('dressup')}`); st.style.justifyContent = 'flex-start';
-  const av = avatarOf(kid), have = stars();
+  const av = avatarOf(kid), have = bestStars();
   const draw = () => {
     const frame = av.frames || (kid.id === 'liana' ? '#8f7bff' : '#ff7aa8');
     box.innerHTML = `<div class="avatar"><div class="face" style="box-shadow:0 0 0 6px #fff;border:7px solid transparent;background:${frame.includes('gradient') ? frame : frame} border-box">${photoOf(kid) ? `<img src="${photoOf(kid)}" alt="">` : kid.face}</div>

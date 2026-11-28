@@ -160,7 +160,7 @@ function startRace() {
     winner.el.classList.add('win'); confetti(); tone([523, 659, 784, 1047, 784, 1047], 0.14, 'triangle');
     players.forEach(p => {
       const won = p === winner, add = won ? 3 : 1;
-      store.set('stars_' + p.k.id, store.get('stars_' + p.k.id, 0) + add);
+      giveStars(p.k.id, add);
       p.el.innerHTML = `<div class="end"><div style="font-size:70px">${won ? '🏆' : '🎖️'}</div>
         <div>${won ? `${p.k.name} ${t('raceWin')}` : t('wellDone')}</div><div style="font-size:18px">⭐ +${num(add)}</div>
         <div class="row"><button type="button" class="again">🔁 ${t('again')}</button><button type="button" class="ghost home">🏠 ${t('home')}</button></div></div>`;

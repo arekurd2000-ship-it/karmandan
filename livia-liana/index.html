@@ -389,10 +389,19 @@ if ('speechSynthesis' in window) {
 
 /* ──── Stars & stickers */
 const stars = () => store.get('stars_' + kid.id, 0);
+/* Highest star count ever reached. Stickers and dress-up items come from this,
+   so a reward stays earned even after a wrong answer takes a star away. */
+const bestStars = (id = kid.id) => Math.max(store.get('best_' + id, 0), store.get('stars_' + id, 0));
+function giveStars(id, n) {
+  const best = bestStars(id), after = store.get('stars_' + id, 0) + n;
+  store.set('stars_' + id, after);
+  if (after > best) store.set('best_' + id, after);
+}
 function addStars(n) {
-  const before = stars(), after = before + n;
-  store.set('stars_' + kid.id, after);
-  document.querySelectorAll('.starN').forEach(e => e.textContent = num(after));
+  const before = bestStars();
+  giveStars(kid.id, n);
+  const after = bestStars();
+  document.querySelectorAll('.starN').forEach(e => e.textContent = num(stars()));
   if (Math.floor(after / PER_STICKER) > Math.floor(before / PER_STICKER)) {
     const s = STICKERS[(Math.floor(after / PER_STICKER) - 1) % STICKERS.length];
     setTimeout(() => { celebrate(s, t('newSt'), 1800); }, 700);
@@ -403,6 +412,7 @@ function addStars(n) {
 function loseStar(n = 1, id = kid.id) {
   const before = store.get('stars_' + id, 0), after = Math.max(0, before - n);
   if (after === before) return;
+  store.set('best_' + id, bestStars(id));   // remember the high mark before going down
   store.set('stars_' + id, after);
   if (id !== kid.id) return;
   document.querySelectorAll('.starN').forEach(e => {
@@ -547,12 +557,13 @@ function renderMenu() {
     b.onclick = () => { pop(); g.run(); };
     $('tiles').appendChild(b);
   });
-  const s = stars(), got = Math.floor(s / PER_STICKER);
+  // stickers stay earned; after losing stars, win them back to grow towards the next one
+  const s = stars(), got = Math.floor(bestStars() / PER_STICKER), goal = (got + 1) * PER_STICKER;
   $('stTitle').textContent = t('stTitle');
   $('stRow').textContent = got ? Array.from({ length: got }, (_, i) => STICKERS[i % STICKERS.length]).join('') : '';
   if (!got) $('stRow').innerHTML = `<span style="font-size:16px;color:var(--muted);letter-spacing:0">${t('noSt')}</span>`;
-  $('stMeter').style.width = (s % PER_STICKER) / PER_STICKER * 100 + '%';
-  $('stNext').textContent = num(PER_STICKER - s % PER_STICKER) + ' ' + t('stNext');
+  $('stMeter').style.width = Math.max(0, PER_STICKER - (goal - s)) / PER_STICKER * 100 + '%';
+  $('stNext').textContent = num(goal - s) + ' ' + t('stNext');
 }
 
 function openGame(titleKey) {
