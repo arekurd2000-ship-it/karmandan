@@ -204,6 +204,22 @@
    Everything is stored only on this device (localStorage).
    To change names or faces, edit KIDS below.
    ═══════════════════════════════════════════════════════════════ */
+/* ──── Stop old "next question" timers after the child leaves a game.
+   Every timer remembers the moment it was set; pressing a Back/Home button starts a new
+   "epoch", and a game screen opened by a timer from an older epoch is cancelled. */
+let NAV_EPOCH = 0, timerEpoch = null;
+const _setTimeout = window.setTimeout.bind(window);
+window.setTimeout = function (fn, ms, ...args) {
+  const ep = timerEpoch ?? NAV_EPOCH;
+  if (typeof fn !== 'function') return _setTimeout(fn, ms, ...args);
+  return _setTimeout(() => {
+    const prev = timerEpoch; timerEpoch = ep;
+    try { fn(...args); } catch (err) { if (!String(err && err.message).includes('STALE_NAV')) throw err; } finally { timerEpoch = prev; }
+  }, ms);
+};
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-go], #breakOv .home, #race .x, #race .home')) NAV_EPOCH++; }, true);
+window.addEventListener('error', e => { if (String(e.message).includes('STALE_NAV')) e.preventDefault(); });
+
 const KIDS = [
   { id: 'livia', name: 'Livia', face: '🦄', photo: 'photos/livia.jpg' },
   { id: 'liana', name: 'Liana', face: '🦋', photo: 'photos/liana.jpg' }
@@ -518,6 +534,7 @@ function renderMenu() {
 }
 
 function openGame(titleKey) {
+  if (timerEpoch !== null && timerEpoch !== NAV_EPOCH) throw new Error('STALE_NAV');  // child already left
   show('game');
   $('gTitle').textContent = t(titleKey);
   $('stage').style.justifyContent = '';
@@ -693,5 +710,10 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 <script src="skills.js"></script>
 <script src="family.js"></script>
 <script src="extras.js"></script>
+<script src="english2.js"></script>
+<script src="maths.js"></script>
+<script src="languages.js"></script>
+<script src="fun.js"></script>
+<script src="parent.js"></script>
 </body>
 </html>

@@ -99,10 +99,10 @@ function mc(options, correct, label, next, cls = '') {
     b.onclick = () => {
       if (done) return;
       if (o === correct) {
-        done = true; b.classList.add('ok'); streak++; addStars(streak % 5 === 0 ? 2 : 1);
+        done = true; b.classList.add('ok'); streak++; addStars(streak % 5 === 0 ? 2 : 1); window.noteHit?.(correct);
         celebrate(streak % 5 === 0 ? '🔥' : '⭐', streak >= 3 ? `${t('great')} 🔥${num(streak)}` : t('great'));
         setTimeout(next, 1400);
-      } else { streak = 0; b.classList.add('bad'); oops(); setTimeout(() => b.classList.remove('bad'), 450); }
+      } else { streak = 0; window.noteMiss?.(correct); b.classList.add('bad'); oops(); setTimeout(() => b.classList.remove('bad'), 450); }
     };
     box.appendChild(b);
   });
@@ -283,7 +283,7 @@ function keyboard(word, onDone) {
   kb.appendChild(del);
   return [slots, kb];
 }
-const win = (icon, word, nextFn, k) => { streak++; addStars(1); celebrate(icon, t('great')); setTimeout(() => sayEn(word), 900); setTimeout(again(nextFn, k), 1800); };
+const win = (icon, word, nextFn, k) => { window.noteHit?.(word); streak++; addStars(1); celebrate(icon, t('great')); setTimeout(() => sayEn(word), 900); setTimeout(again(nextFn, k), 1800); };
 // Picture → type its first letter
 function wKeyFirst() {
   const st = screen(`✏️ ${t('keyFirst')}`);

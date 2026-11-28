@@ -15,6 +15,11 @@ The app is in Kurdish (Sorani), Arabic and English.
 - 📅 **Today:** a daily challenge of 5 mixed questions with a days-in-a-row 🔥 streak (+10 stars every 7 days).
 - 📖 **Stories** (in English): 12 short stories, one per book unit, read aloud with the words lighting up; tap any word to hear it; 3 questions after each story.
 - 🙋 **About me** and 🎂 **birthday surprise** (birthday saved on the device only).
+- 📚 **More English:** 📝 Revision 1–4 (like the book's revision pages), 🎤 Say it (speech recognition), 🧱 sentence builder, c·a·t blend it, 📒 My words (picture dictionary of learned words).
+- 🧮 **More maths:** clock (o'clock / half past), shapes, patterns, shop & coins, missing number, bigger or smaller, take away.
+- 🔤 **Kurdish · Arabic:** Sorani alphabet and Arabic letters — learn, find the letter, listen, trace. Arabic uses the device voice; Kurdish letters can be recorded by a parent (stored on the device only).
+- 🎉 **Fun:** sticker album (place earned stickers on scenes), dress-up (items unlock with stars), colouring pages, piano with songs.
+- 👪 **Parents** (behind a grown-up check): 📊 progress for each girl (stars, streak, words learned, tricky words, units, stories, revisions), ⏱️ daily time limit with a break screen, voice choice, birthday, photos, Kurdish recordings.
 - 🔢 **Counting:** count the pictures (1–10).
 - ➕ **Math:** easy addition with dots to count, or a harder level with + and − up to 20.
 - 🎨 **Colors:** tap the color that is named (with sound if the device has a voice for the language).
