@@ -320,7 +320,7 @@ function unitSpell(u) {
       if (ch === word[pos]) {
         slots.children[pos].textContent = ch; pos++; b.disabled = true; b.style.visibility = 'hidden'; pop();
         if (pos === word.length) { unitStar(u.n); celebrate(w[1], t('great')); setTimeout(() => sayEn(word), 900); setTimeout(() => unitSpell(u), 1700); }
-      } else { b.classList.add('bad'); oops(); setTimeout(() => b.classList.remove('bad'), 450); }
+      } else { b.classList.add('bad'); wrong(); setTimeout(() => b.classList.remove('bad'), 450); }
     };
     tiles.appendChild(b);
   });
@@ -345,7 +345,7 @@ function unitQuiz(u) {
         setTimeout(() => sayEn(r.after || r.ans), 700);
         if (r.after) setTimeout(() => q.insertAdjacentHTML('afterend', `<div class="prompt" style="direction:ltr;color:var(--me)">${r.after}</div>`), 300);
         setTimeout(() => unitQuiz(u), r.after ? 3000 : 1800);
-      } else { b.classList.add('bad'); oops(); setTimeout(() => b.classList.remove('bad'), 450); }
+      } else { b.classList.add('bad'); wrong(); setTimeout(() => b.classList.remove('bad'), 450); }
     };
     box.appendChild(b);
   });

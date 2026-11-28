@@ -26,7 +26,7 @@ The app is in Kurdish (Sorani), Arabic and English.
 - 🃏 **Memory:** find the 6 pairs.
 - 🔤 **ABC:** opens the alphabet (same as the Welcome unit).
 - 🖍️ **Drawing:** colors, brush sizes, eraser, undo, and save the drawing as a picture.
-- ⭐ Every 10 stars unlocks a new sticker.
+- ⭐ Every 10 stars unlocks a new sticker. A wrong answer loses 1 star (never below 0).
 
 Everything is saved only on the device. There are no accounts, no ads and no internet needed after the first visit.
 

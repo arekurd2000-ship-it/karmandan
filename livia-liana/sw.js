@@ -1,6 +1,6 @@
 /* Livia & Liana — caches the whole app so it works offline.
    When you change any file here, bump VERSION so devices update. */
-const VERSION = 'v12';
+const VERSION = 'v13';
 const CACHE = 'livia-liana-' + VERSION;
 const FILES = ['./', './index.html', './english.js', './skills.js', './family.js', './extras.js', './english2.js', './maths.js', './languages.js', './fun.js', './parent.js', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './photos/livia.jpg', './photos/liana.jpg'];
 

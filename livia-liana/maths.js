@@ -138,7 +138,7 @@ function mShop() {
       c.onclick = () => {
         c.classList.add('used'); paid++; tone([900 + paid * 40], 0.07, 'triangle'); shown.textContent = `${paid} / ${price}`;
         if (paid === price) { streak++; addStars(1); celebrate(e, t('great')); sayEn(`${price} coins. Here is your ${name}!`); setTimeout(mShop, 1800); }
-        else if (paid > price) { streak = 0; oops(); setTimeout(mShop, 900); }
+        else if (paid > price) { streak = 0; wrong(); setTimeout(mShop, 900); }
       };
       purse.appendChild(c);
     }

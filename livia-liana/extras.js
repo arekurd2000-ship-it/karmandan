@@ -146,7 +146,7 @@ function startRace() {
     const p = players[i];
     if (over || p.el.classList.contains('locked')) return;
     if (!ok) {   // wrong: this player waits a moment
-      b.classList.add('bad'); oops(); p.el.classList.add('locked');
+      b.classList.add('bad'); oops(); loseStar(1, p.k.id); p.el.classList.add('locked');
       clearTimeout(lockT[i]); lockT[i] = setTimeout(() => p.el.classList.remove('locked'), 1200);
       return;
     }
@@ -198,7 +198,7 @@ function startDaily() {
     let done = false;
     st.appendChild(renderQ(q, (ok, b) => {
       if (done) return;
-      if (!ok) { tries++; b.classList.add('bad'); oops(); setTimeout(() => b.classList.remove('bad'), 450); return; }
+      if (!ok) { tries++; b.classList.add('bad'); wrong(); setTimeout(() => b.classList.remove('bad'), 450); return; }
       done = true; if (tries === 0) first++; b.classList.add('ok'); addStars(1); celebrate('⭐', t('great'));
       if (q.after) setTimeout(() => sayEn(q.after), 700);
       setTimeout(() => { i++; i < N ? next() : finish(); }, q.after && q.wide ? 2200 : 1500);
@@ -406,7 +406,7 @@ function storyQuiz(s, i, right) {
     b.onclick = () => {
       if (done) return;
       if (o === fill(q.ans)) { done = true; b.classList.add('ok'); addStars(1); celebrate('⭐', t('great')); if (!q.pics) setTimeout(() => sayEn(o), 600); setTimeout(() => storyQuiz(s, i + 1, right + (tries ? 0 : 1)), 1700); }
-      else { tries++; b.classList.add('bad'); oops(); setTimeout(() => b.classList.remove('bad'), 450); }
+      else { tries++; b.classList.add('bad'); wrong(); setTimeout(() => b.classList.remove('bad'), 450); }
     };
     box.appendChild(b);
   });
