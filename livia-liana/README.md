@@ -11,6 +11,10 @@ The app is in Kurdish (Sorani), Arabic and English.
   - 👂 **Listening:** hear a letter → tap it, hear a word → its first letter · hear a word → pick the picture, listen & spell, hear a question → choose the answer.
   - Word games can use all book words or one chosen unit. 5 right answers in a row 🔥 gives a bonus star.
   - 📚 **Book units:** the Grade 1 textbook plan (Welcome unit a–z + Units 1–12) with words, phonics sounds, spelling and question patterns per unit.
+- ⚡ **Livia vs Liana:** twin race on one tablet — split screen, same question, first right answer wins the point, first to 5 wins.
+- 📅 **Today:** a daily challenge of 5 mixed questions with a days-in-a-row 🔥 streak (+10 stars every 7 days).
+- 📖 **Stories** (in English): 12 short stories, one per book unit, read aloud with the words lighting up; tap any word to hear it; 3 questions after each story.
+- 🙋 **About me** and 🎂 **birthday surprise** (birthday saved on the device only).
 - 🔢 **Counting:** count the pictures (1–10).
 - ➕ **Math:** easy addition with dots to count, or a harder level with + and − up to 20.
 - 🎨 **Colors:** tap the color that is named (with sound if the device has a voice for the language).
