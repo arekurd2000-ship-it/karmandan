@@ -146,6 +146,9 @@ function startEnglish() {
     b.style.background = s.bg; b.onclick = () => { pop(); skillMenu(k); };
     box.appendChild(b);
   });
+  const me = el('button', 'skill', `<i>🙋</i><span>${t('aboutMe')}<small>${t('aboutSub')}</small></span>`);
+  me.style.background = '#ffe9dc'; me.onclick = () => { pop(); streak = 0; aboutMe(); };
+  box.appendChild(me);
   const u = el('button', 'skill', `<i>📚</i><span>${t('units')}<small>${t('unit')} ${num(1)}–${num(12)} · a–z</small></span>`);
   u.style.background = 'var(--me-soft)'; u.onclick = () => { pop(); startUnits(); };
   box.appendChild(u);
