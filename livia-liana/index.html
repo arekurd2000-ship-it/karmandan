@@ -58,6 +58,10 @@
   .kid.liana .face{background:var(--liana-soft)} .kid.liana b{color:var(--liana)}
   .voicetest{padding:10px 18px;border-radius:20px;background:var(--card);box-shadow:0 3px 0 var(--line);font-weight:800;font-size:16px}
   .voicehelp{max-width:360px;background:var(--card);border-radius:18px;padding:12px 14px;font-size:14px;line-height:1.6;color:var(--ink);box-shadow:0 3px 0 var(--line);text-align:start}
+  .voices{display:grid;gap:6px;margin-top:10px}
+  .voices b{font-size:14px}
+  .voices button{padding:9px 12px;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line);font-size:14px;font-weight:700;text-align:start;direction:ltr}
+  .voices button.on{background:var(--ink);color:#fff;box-shadow:none}
   .lang{display:flex;gap:8px}
   .lang button{padding:8px 14px;border-radius:16px;background:var(--card);box-shadow:0 3px 0 var(--line);font-weight:700;font-size:15px}
   .lang button.on{background:var(--ink);color:#fff;box-shadow:none}
@@ -236,6 +240,7 @@ const T = {
   again:    ['دووبارە', 'مرة أخرى', 'Play again'],
   tapLetter:['پیتێک هەڵبژێرە', 'اختاري حرفاً', 'Pick a letter'],
   voiceTest:['تاقیکردنەوەی دەنگ', 'تجربة الصوت', 'Test the voice'],
+  pickVoice:['ڕوونترین دەنگ هەڵبژێرە:', 'اختاري أوضح صوت:', 'Pick the clearest voice:'],
   photoRemove:['وێنەکە لابەرین؟ (Cancel = وێنەیەکی نوێ هەڵبژێرە)', 'إزالة الصورة؟ (إلغاء = اختيار صورة جديدة)', 'Remove this photo? (Cancel = choose a new one)'],
   voiceYes: ['✅ دەنگی ئینگلیزی کار دەکات. ئەگەر هیچ نابیستیت، دەنگی ئامێرەکە بەرز بکەرەوە و دوگمەی بێدەنگی (Silent) بکوژێنەرەوە.',
              '✅ الصوت الإنجليزي يعمل. إذا لم تسمعي شيئاً، ارفعي صوت الجهاز وأوقفي الوضع الصامت.',
@@ -303,16 +308,30 @@ const pop = () => tone([880], 0.06, 'triangle');
    • iPhone/iPad only allow speech after a tap, so the first tap "unlocks" it. */
 let VOICES = [];
 function loadVoices() { try { VOICES = speechSynthesis.getVoices() || []; } catch (e) { VOICES = []; } }
-const PREFERRED = { en: /samantha|karen|daniel|google (us|uk) english|en-us|en-gb|english/i, ar: /maged|tarik|google|arab/i };
-function voiceFor(code) {
+// Rank voices: high-quality ones first (Enhanced/Premium/Natural), clear known voices next
+function voiceScore(v, code) {
+  let s = 0;
+  if (/enhanced|premium|natural|neural|siri/i.test(v.name)) s += 8;
+  if (code === 'en' && /samantha|ava|allison|susan|karen|daniel|serena|moira|google (us|uk) english|aria|jenny|libby|sonia/i.test(v.name)) s += 4;
+  if (code === 'ar' && /maged|tarik|laila|google|hamed|zariyah/i.test(v.name)) s += 4;
+  if (/^(en-us|en-gb|en-au)/i.test(v.lang.replace('_', '-'))) s += 2;
+  if (v.localService) s += 1;
+  if (/novelty|whisper|bad news|bells|boing|bubbles|cellos|zarvox|trinoids|albert|jester|organ|superstar|wobble|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/i.test(v.name)) s -= 20; // joke voices
+  return s;
+}
+function voicesFor(code) {
   if (!VOICES.length) loadVoices();
-  const list = VOICES.filter(v => v.lang.toLowerCase().replace('_', '-').startsWith(code));
+  return VOICES.filter(v => v.lang.toLowerCase().replace('_', '-').startsWith(code)).sort((a, b) => voiceScore(b, code) - voiceScore(a, code));
+}
+function voiceFor(code) {
+  const list = voicesFor(code);
   if (!list.length) return null;
-  const pref = PREFERRED[code];
-  return (pref && list.find(v => pref.test(v.name) && v.localService)) || list.find(v => v.localService) || list[0];
+  const chosen = store.get('voice_' + code, null);   // a voice picked on the home screen
+  return (chosen && list.find(v => v.name === chosen)) || list[0];
 }
 const hasVoice = code => !!voiceFor(code);
 let lastUtterance = null; // keep a reference so Chrome doesn't drop it mid-sentence
+let lastSaid = '', lastSaidAt = 0;
 function say(text, langIdx = L) {
   try {
     if (!('speechSynthesis' in window) || !text) return;
@@ -321,10 +340,16 @@ function say(text, langIdx = L) {
     // Kurdish has no voice on most devices: skip quietly. For other languages, if the
     // voice list hasn't loaded yet, still try with just the language code.
     if (!voice && code === 'ckb') return;
-    const u = new SpeechSynthesisUtterance(String(text));
+    text = String(text).trim();
+    // Short words are said slowly and with a full stop, so they sound like the end of a
+    // sentence (clear) instead of a quick fragment. Asking again for the same word → slower still.
+    const single = !/\s/.test(text) || text.length <= 3;
+    const again = text === lastSaid && Date.now() - lastSaidAt < 8000;
+    lastSaid = text; lastSaidAt = Date.now();
+    const u = new SpeechSynthesisUtterance(single && !/[.!?]$/.test(text) ? text + '.' : text);
     if (voice) u.voice = voice;
     u.lang = voice ? voice.lang : (code === 'en' ? 'en-US' : code === 'ar' ? 'ar-SA' : code);
-    u.rate = 0.85; u.pitch = 1.1; u.volume = 1;
+    u.rate = (single ? 0.72 : 0.85) * (again ? 0.75 : 1); u.pitch = 1; u.volume = 1;
     lastUtterance = u;
     if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     speechSynthesis.resume();
@@ -417,14 +442,30 @@ function choosePhoto(k) {
   inp.click();
 }
 
+/* ──── Voice picker: list the device's English voices, tap one to hear and keep it */
+function voicePicker() {
+  const list = voicesFor('en').filter(v => voiceScore(v, 'en') > -10).slice(0, 8);
+  if (list.length < 2) return;
+  const cur = voiceFor('en'), box = document.createElement('div'); box.className = 'voices';
+  box.innerHTML = `<b>${t('pickVoice')}</b>`;
+  list.forEach(v => {
+    const b = document.createElement('button'); b.className = v === cur ? 'on' : '';
+    b.textContent = (v === cur ? '✓ ' : '') + v.name.replace(/\s*\((.*?)\)/g, (m, x) => /enhanced|premium|natural/i.test(x) ? ' ⭐' : '').trim() + ' · ' + v.lang;
+    b.onclick = () => { store.set('voice_en', v.name); say('Find the fish. Fish. Fan. Fun.', 2); voicePicker(); };
+    box.appendChild(b);
+  });
+  $('voiceHelp').querySelector('.voices')?.remove();
+  $('voiceHelp').appendChild(box);
+}
+
 /* ──── Home */
 function renderHome() {
   applyLang();
   $('who').textContent = t('who');
   $('voiceTest').textContent = '🔊 ' + t('voiceTest');
   $('voiceTest').onclick = () => {
-    say('Hello Livia! Hello Liana! Let us learn English.', 2);
-    setTimeout(() => { $('voiceHelp').innerHTML = hasVoice('en') ? t('voiceYes') : t('voiceNo'); $('voiceHelp').classList.remove('hidden'); }, 400);
+    say('Hello Livia! Hello Liana! Find the fish. Fun in the sun!', 2);
+    setTimeout(() => { $('voiceHelp').innerHTML = hasVoice('en') ? t('voiceYes') : t('voiceNo'); $('voiceHelp').classList.remove('hidden'); voicePicker(); }, 400);
   };
   $('langs').innerHTML = '';
   LANGS.forEach((lg, i) => {
