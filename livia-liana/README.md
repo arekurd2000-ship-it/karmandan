@@ -5,6 +5,7 @@ The app is in Kurdish (Sorani), Arabic and English.
 
 ## What's inside
 - **Two profiles.** Each girl has her own stars and sticker collection.
+- 📚 **English:** Grade 1 words in 7 topics (school, family, toys, animals, food, body, clothes), each with a Kurdish/Arabic translation. Three modes: *Learn* (tap to see and hear), *Listen & find* (pick the picture), *Spell it* (put the letters in order).
 - 🔢 **Counting:** count the pictures (1–10).
 - ➕ **Math:** easy addition with dots to count, or a harder level with + and − up to 20.
 - 🎨 **Colors:** tap the color that is named (with sound if the device has a voice for the language).
