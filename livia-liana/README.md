@@ -5,9 +5,12 @@ The app is in Kurdish (Sorani), Arabic and English.
 
 ## What's inside
 - **Two profiles.** Each girl has her own stars and sticker collection.
-- 📚 **English:** follows the Grade 1 textbook plan (Welcome unit + Units 1–12). Each unit has its topic words with Kurdish/Arabic translations and five modes:
-  *Learn* (tap to hear), *Listen & find*, *Sounds* (the unit's phonics sound: a, e, i, o, u, sh, ch, th, ng, ll, ck), *Spell it*, and *Questions* (the unit's sentence pattern, e.g. "Is it a pen? — Yes, it is.", "Where is the cat? — It's under the box.", "Can a fish fly? — No, it can't.").
-  The Welcome unit has the alphabet words (a apple … z zebra), *Which letter?*, *Match Aa* and *Write* (trace each letter with a finger).
+- 📚 **English** has three skills, each with games for **letters** and for **words**:
+  - 📖 **Reading:** letter bubbles (pop every "b"), letter → picture, capital/small match · read a word → pick the picture, picture → pick the word, "Is it a …?" yes/no.
+  - ✏️ **Writing:** trace letters with a finger, missing letter (a b _ d), first letter on a keyboard · spell with letter tiles, fill the gap (c_t), type the word on a keyboard.
+  - 👂 **Listening:** hear a letter → tap it, hear a word → its first letter · hear a word → pick the picture, listen & spell, hear a question → choose the answer.
+  - Word games can use all book words or one chosen unit. 5 right answers in a row 🔥 gives a bonus star.
+  - 📚 **Book units:** the Grade 1 textbook plan (Welcome unit a–z + Units 1–12) with words, phonics sounds, spelling and question patterns per unit.
 - 🔢 **Counting:** count the pictures (1–10).
 - ➕ **Math:** easy addition with dots to count, or a harder level with + and − up to 20.
 - 🎨 **Colors:** tap the color that is named (with sound if the device has a voice for the language).

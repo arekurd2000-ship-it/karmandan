@@ -229,8 +229,8 @@ const unitStars = n => store.get(`u${n}_${kid.id}`, 0);
 function unitStar(n) { store.set(`u${n}_${kid.id}`, unitStars(n) + 1); addStars(1); }
 
 /* ──── English home: Welcome unit + Units 1–12 */
-function startEnglish() {
-  const st = screen(t('english'));
+function startUnits() {
+  const st = screen('📚 ' + t('units'));
   const grid = el('div', 'grid'); grid.style.width = '100%';
   const w = el('button', 'tile', `<i>🔤</i><span class="u">Welcome</span>${t('welcome')}<small>⭐ ${num(unitStars(0))}</small>`);
   w.style.background = 'var(--me-soft)'; w.onclick = () => { pop(); startAbc(true); };
@@ -241,6 +241,7 @@ function startEnglish() {
     grid.appendChild(b);
   });
   st.appendChild(grid);
+  backTo(startEnglish);
 }
 
 function unitMenu(u) {
@@ -253,7 +254,7 @@ function unitMenu(u) {
     grid.appendChild(b);
   });
   st.appendChild(grid);
-  backTo(startEnglish);
+  backTo(startUnits);
 }
 
 // 👀 Learn: tap a picture to see and hear the word
@@ -358,12 +359,12 @@ function startAbc(fromEnglish) {
   const st = screen(`🔤 ${t('welcome')}`);
   st.appendChild(el('div', 'big', '<span style="direction:ltr;font-weight:900;color:var(--me)">a b c</span>'));
   const grid = el('div', 'grid'); grid.style.width = '100%';
-  [['learn', '👀', abcLearn], ['which', '🔍', abcWhich], ['match', '<b style="font-style:normal;color:var(--me)">Aa</b>', abcMatch], ['trace', '✏️', () => abcTrace()]].forEach(([k, ic, fn]) => {
+  [['learn', '👀', abcLearn], ['which', '🔍', abcWhich], ['match', '<b style="font-style:normal;color:var(--me)">Aa</b>', abcMatch], ['trace', '✏️', () => { traceBack = null; abcTrace(); }]].forEach(([k, ic, fn]) => {
     const b = el('button', 'tile', `<i>${ic}</i>${t(k)}`); b.style.background = 'var(--card)'; b.onclick = () => { pop(); fn(); };
     grid.appendChild(b);
   });
   st.appendChild(grid);
-  if (fromEnglish === true) backTo(startEnglish);
+  if (fromEnglish === true) backTo(startUnits);
 }
 const hlFirst = (word, l) => { const i = word.indexOf(l); return word.slice(0, i) + `<span class="hlw">${l}</span>` + word.slice(i + 1); };
 
@@ -413,6 +414,7 @@ function abcMatch() {
   backTo(() => startAbc());
 }
 
+let traceBack = null; // where Back goes from tracing (alphabet menu by default)
 // ✏️ Trace a letter with the finger (like the book's "Write" exercises)
 function abcTrace(i) {
   if (i === undefined) i = store.get('trace_' + kid.id, 0) % 26;
@@ -479,5 +481,5 @@ function abcTrace(i) {
     }
   };
   sayEn(l);
-  backTo(() => startAbc());
+  backTo(traceBack || (() => startAbc()));
 }
