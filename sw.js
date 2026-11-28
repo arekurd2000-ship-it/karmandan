@@ -6,7 +6,7 @@
      داخل الإطار (iframe) وهي خارج نطاق هذا الـ Service Worker.
    عند تعديل أي ملف في الغلاف: غيّر رقم الإصدار VERSION ليتحدّث عند المستخدمين.
    ═══════════════════════════════════════════════════════════════ */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = 'karmendan-shell-' + VERSION;
 const SHELL = [
   './',
@@ -37,6 +37,7 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return; // Google وغيره: بلا تدخل
+  if (url.pathname.includes('/livia-liana/')) return; // تطبيق الأطفال له Service Worker خاص به
 
   // فتح الصفحة: من الشبكة أولاً (لأحدث نسخة)، ومن الذاكرة عند انقطاع الإنترنت
   if (req.mode === 'navigate') {
