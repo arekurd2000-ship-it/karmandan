@@ -113,7 +113,7 @@ function addBirthdayUI() {
 const _renderHome = renderHome;
 renderHome = function () { _renderHome(); addBirthdayUI(); };
 addBirthdayUI();
-if (isBirthdayToday()) setTimeout(birthdayParty, 600);
+// (birthday surprise on app start removed)
 
 /* ──── 🙋 About me: questions about the child herself */
 function aboutQuestions() {
@@ -154,7 +154,6 @@ function aboutMe() {
     sayEn(r.after || r.ans);
     setTimeout(() => { aboutMe(); }, r.after ? 2400 : 1200);
   }, 'col'));
-  if (!birthday()) st.appendChild(el('div', 'note', t('setBday')));
   sayEn(r.q);
   backTo(startEnglish);
 }

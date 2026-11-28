@@ -88,7 +88,6 @@ function openParents() {
     item(`📊 ${t('progress')}`, showProgress);
     item(`⏱️ ${t('timeLimit')}`, showTimeLimit);
     item(`🔊 ${t('voiceTest')}`, () => $('voiceTest').onclick());
-    item(`🎂 ${t('bdayBtn')}`, () => $('bdayBtn').onclick());
     KIDS.forEach(k => item(`📷 ${t('photoOf')} ${k.name}`, () => choosePhoto(k)));
     item(`🎙️ ${t('recordKu')}`, () => { document.body.className = 'livia'; langLearn('ku', undefined, true); });
     box.appendChild(list);

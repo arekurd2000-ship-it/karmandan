@@ -62,7 +62,7 @@
   .voices b{font-size:14px}
   .voices button{padding:9px 12px;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line);font-size:14px;font-weight:700;text-align:start;direction:ltr}
   .voices button.on{background:var(--ink);color:#fff;box-shadow:none}
-  .lang{display:flex;gap:8px}
+  .lang{display:none!important}
   .lang button{padding:8px 14px;border-radius:16px;background:var(--card);box-shadow:0 3px 0 var(--line);font-weight:700;font-size:15px}
   .lang button.on{background:var(--ink);color:#fff;box-shadow:none}
 
@@ -296,7 +296,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('ll_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('ll_' + k, JSON.stringify(v)); } catch (e) {} }
 };
-let L = store.get('lang', (() => { const n = (navigator.language || '').slice(0, 2); return n === 'ar' ? 1 : n === 'en' ? 2 : 0; })());
+let L = 2; // the app is shown in English (the Kurdish/Arabic language buttons were removed)
 let kid = null;
 const t = k => T[k][L];
 const num = n => L === 2 ? String(n) : String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
