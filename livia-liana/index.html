@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Livia & Liana</title>
+<meta name="robots" content="noindex, nofollow, noimageindex">
 <meta name="description" content="Games and learning for Livia and Liana">
 <meta name="theme-color" content="#ffb4c8">
 <link rel="manifest" href="manifest.json">
@@ -200,8 +201,8 @@
    To change names or faces, edit KIDS below.
    ═══════════════════════════════════════════════════════════════ */
 const KIDS = [
-  { id: 'livia', name: 'Livia', face: '🦄' },
-  { id: 'liana', name: 'Liana', face: '🦋' }
+  { id: 'livia', name: 'Livia', face: '🦄', photo: 'photos/livia.jpg' },
+  { id: 'liana', name: 'Liana', face: '🦋', photo: 'photos/liana.jpg' }
 ];
 
 /* ──── Languages: 0 = Kurdish (Sorani), 1 = Arabic, 2 = English */
@@ -393,7 +394,8 @@ function applyLang() {
 }
 
 /* ──── Child photos: stored only in this device's storage (never uploaded) */
-const photoOf = k => store.get('photo_' + k.id, null);
+// a photo chosen on this device wins; otherwise the built-in photo; 'none' = removed
+const photoOf = k => { const p = store.get('photo_' + k.id, null); return p === 'none' ? null : (p || k.photo || null); };
 const faceHTML = k => photoOf(k) ? `<img src="${photoOf(k)}" alt="${k.name}">` : k.face;
 function choosePhoto(k) {
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
@@ -411,7 +413,7 @@ function choosePhoto(k) {
     };
     img.src = URL.createObjectURL(f);
   };
-  if (photoOf(k) && confirm(t('photoRemove'))) { store.set('photo_' + k.id, null); renderHome(); return; }
+  if (photoOf(k) && confirm(t('photoRemove'))) { store.set('photo_' + k.id, 'none'); renderHome(); return; }
   inp.click();
 }
 
