@@ -107,19 +107,6 @@
   .letter .E{font-size:72px}
   .letter .W{font-size:28px;font-weight:800}
 
-  /* english */
-  .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;width:100%}
-  .word{background:var(--card);border-radius:22px;padding:12px 6px;box-shadow:0 5px 0 var(--line);display:grid;justify-items:center;gap:2px}
-  .word i{font-style:normal;font-size:52px;line-height:1.1}
-  .word b{font-size:24px;color:var(--me);direction:ltr}
-  .word small{font-size:15px;color:var(--muted);font-weight:700}
-  .word.bounce{animation:bounce .4s}
-  @keyframes bounce{40%{transform:scale(1.12)}}
-  .eng{font-size:46px;font-weight:900;color:var(--me);direction:ltr}
-  .slots{display:flex;gap:8px;direction:ltr}
-  .slots span{width:52px;height:60px;border-bottom:5px solid var(--me);font-size:40px;font-weight:900;display:grid;place-items:center;color:var(--me)}
-  .tile small{font-size:13px}
-
   /* draw */
   #draw .stage{justify-content:flex-start;gap:10px}
   #canvas{width:100%;flex:1;min-height:240px;background:#fff;border-radius:22px;box-shadow:0 4px 0 var(--line);touch-action:none}
@@ -257,13 +244,6 @@ const COLORS = [
   { hex: '#8b5a2b', n: ['قاوەیی', 'بني', 'Brown'] },
   { hex: '#222222', n: ['ڕەش', 'أسود', 'Black'] },
   { hex: '#ffffff', n: ['سپی', 'أبيض', 'White'] }
-];
-const ABC = [
-  ['A','🍎','Apple'],['B','🐻','Bear'],['C','🐱','Cat'],['D','🐶','Dog'],['E','🐘','Elephant'],['F','🐟','Fish'],
-  ['G','🦒','Giraffe'],['H','🏠','House'],['I','🍦','Ice cream'],['J','🧃','Juice'],['K','🪁','Kite'],['L','🦁','Lion'],
-  ['M','🌙','Moon'],['N','🪺','Nest'],['O','🐙','Octopus'],['P','🐧','Penguin'],['Q','👑','Queen'],['R','🌈','Rainbow'],
-  ['S','☀️','Sun'],['T','🐯','Tiger'],['U','☂️','Umbrella'],['V','🎻','Violin'],['W','🐋','Whale'],['X','🎹','Xylophone'],
-  ['Y','🧶','Yarn'],['Z','🦓','Zebra']
 ];
 const COUNT_ITEMS = ['🍎','🌸','⭐','🐞','🎈','🍓','🐥','🦋','🍪','🐠'];
 const MEM_ITEMS = ['🦄','🐼','🦊','🐸','🐙','🦁','🐨','🐵','🐰','🐯','🐷','🐮'];
@@ -533,151 +513,6 @@ function startMemory() {
   st.appendChild(grid);
 }
 
-/* ──── 5. ABC (English letters with pictures; speaks if the device has an English voice) */
-function startAbc(sel) {
-  const st = openGame('abc');
-  st.style.justifyContent = 'flex-start';
-  st.innerHTML = '';
-  if (sel) {
-    const [l, e, w] = sel;
-    const card = document.createElement('button'); card.className = 'letter';
-    card.innerHTML = `<div class="L">${l}${l.toLowerCase()}</div><div class="E">${e}</div><div class="W">${w}</div>`;
-    card.onclick = () => say(`${l}. ${l} is for ${w}`, 2);
-    st.appendChild(card);
-    say(`${l}. ${l} is for ${w}`, 2);
-  } else {
-    const p = document.createElement('div'); p.className = 'prompt'; p.textContent = t('tapLetter'); st.appendChild(p);
-  }
-  const grid = document.createElement('div'); grid.className = 'abc'; grid.style.direction = 'ltr';
-  ABC.forEach(item => {
-    const b = document.createElement('button'); b.textContent = item[0];
-    b.onclick = () => { pop(); startAbc(item); const seen = new Set(store.get('abc_' + kid.id, [])); if (!seen.has(item[0])) { seen.add(item[0]); store.set('abc_' + kid.id, [...seen]); if (seen.size % 5 === 0) addStars(1); } };
-    grid.appendChild(b);
-  });
-  st.appendChild(grid);
-}
-
-/* ──── 7. English words (Grade 1 topics): learn, listen & find, spell */
-// [english, emoji, kurdish, arabic]
-const TOPICS = [
-  { id: 'school', icon: '🎒', n: ['قوتابخانە', 'المدرسة', 'School'], words: [
-    ['book','📕','کتێب','كتاب'],['pen','🖊️','پێنووس','قلم حبر'],['pencil','✏️','قەڵەم','قلم رصاص'],['bag','🎒','جانتا','حقيبة'],
-    ['chair','🪑','کورسی','كرسي'],['ruler','📏','ڕاستەکەر','مسطرة'],['crayon','🖍️','مۆمی ڕەنگ','قلم تلوين'],['scissors','✂️','مقەست','مقص'] ] },
-  { id: 'family', icon: '👨‍👩‍👧', n: ['خێزان', 'العائلة', 'Family'], words: [
-    ['mum','👩','دایک','أمّ'],['dad','👨','باوک','أب'],['sister','👧','خوشک','أخت'],['brother','👦','برا','أخ'],
-    ['baby','👶','کۆرپە','رضيع'],['grandma','👵','داپیر','جدّة'],['grandpa','👴','باپیر','جدّ'] ] },
-  { id: 'toys', icon: '🧸', n: ['یاری', 'الألعاب', 'Toys'], words: [
-    ['ball','⚽','تۆپ','كرة'],['doll','🪆','بووکەڵە','دمية'],['car','🚗','ئۆتۆمبێل','سيارة'],['kite','🪁','فڕفڕۆکە','طائرة ورقية'],
-    ['train','🚂','شەمەندەفەر','قطار'],['teddy','🧸','ورچە بووکەڵە','دبدوب'],['bike','🚲','پاسکیل','درّاجة'],['balloon','🎈','بادکراوە','بالون'] ] },
-  { id: 'animals', icon: '🐶', n: ['ئاژەڵەکان', 'الحيوانات', 'Animals'], words: [
-    ['cat','🐱','پشیلە','قطة'],['dog','🐶','سەگ','كلب'],['fish','🐟','ماسی','سمكة'],['bird','🐦','باڵندە','عصفور'],
-    ['duck','🦆','مراوی','بطة'],['frog','🐸','بۆق','ضفدع'],['cow','🐄','مانگا','بقرة'],['hen','🐔','مریشک','دجاجة'],
-    ['horse','🐴','ئەسپ','حصان'],['sheep','🐑','مەڕ','خروف'] ] },
-  { id: 'food', icon: '🍎', n: ['خواردن', 'الطعام', 'Food'], words: [
-    ['apple','🍎','سێو','تفاحة'],['banana','🍌','مۆز','موزة'],['orange','🍊','پرتەقاڵ','برتقالة'],['egg','🥚','هێلکە','بيضة'],
-    ['milk','🥛','شیر','حليب'],['bread','🍞','نان','خبز'],['cake','🍰','کێک','كعكة'],['water','💧','ئاو','ماء'] ] },
-  { id: 'body', icon: '🙂', n: ['لەش', 'الجسم', 'My body'], words: [
-    ['head','🙂','سەر','رأس'],['eyes','👀','چاو','عيون'],['nose','👃','لووت','أنف'],['mouth','👄','دەم','فم'],
-    ['ears','👂','گوێ','آذان'],['hand','✋','دەست','يد'],['foot','🦶','پێ','قدم'],['leg','🦵','قاچ','ساق'] ] },
-  { id: 'clothes', icon: '👕', n: ['جل و بەرگ', 'الملابس', 'Clothes'], words: [
-    ['hat','👒','کڵاو','قبعة'],['dress','👗','کراس','فستان'],['T-shirt','👕','تیشێرت','قميص'],['shoes','👟','پێڵاو','حذاء'],
-    ['socks','🧦','گۆرەوی','جوارب'],['coat','🧥','چاکەت','معطف'],['gloves','🧤','دەستکێش','قفازات'] ] }
-];
-const tr = w => L === 0 ? w[2] : L === 1 ? w[3] : '';
-const sayEn = w => say(w, 2);
-
-function startEnglish() {
-  const st = openGame('english');
-  st.innerHTML = `<div class="prompt">${t('pickTopic')}</div>`;
-  const grid = document.createElement('div'); grid.className = 'grid'; grid.style.width = '100%';
-  TOPICS.forEach(tp => {
-    const b = document.createElement('button'); b.className = 'tile'; b.style.background = 'var(--me-soft)';
-    b.innerHTML = `<i>${tp.icon}</i>${tp.n[L]}${L === 2 ? '' : `<small style="font-weight:700;color:var(--muted);direction:ltr">${tp.n[2]}</small>`}`;
-    b.onclick = () => { pop(); englishModes(tp); };
-    grid.appendChild(b);
-  });
-  st.appendChild(grid);
-}
-
-function englishModes(tp) {
-  const st = openGame('english');
-  $('gTitle').textContent = tp.n[L];
-  st.innerHTML = `<div class="big">${tp.icon}</div>`;
-  const box = document.createElement('div'); box.className = 'grid'; box.style.width = '100%';
-  [['learn', '👀', () => englishLearn(tp)], ['listen', '👂', () => englishListen(tp)], ['spell', '🔤', () => englishSpell(tp)]].forEach(([k, ic, fn]) => {
-    const b = document.createElement('button'); b.className = 'tile'; b.style.background = 'var(--card)';
-    b.innerHTML = `<i>${ic}</i>${t(k)}`; b.onclick = () => { pop(); fn(); };
-    box.appendChild(b);
-  });
-  st.appendChild(box);
-  backTo(() => startEnglish());
-}
-
-// Make the top-left back button go to a sub-screen once, instead of the menu
-function backTo(fn) {
-  const btn = document.querySelector('#game [data-go]');
-  btn.onclick = () => { pop(); btn.onclick = () => { pop(); show('menu'); }; fn(); };
-}
-
-// 👀 Learn: tap a picture to see and hear the word
-function englishLearn(tp) {
-  const st = openGame('english');
-  $('gTitle').textContent = tp.icon + ' ' + t('learn');
-  st.style.justifyContent = 'flex-start';
-  st.innerHTML = '';
-  const grid = document.createElement('div'); grid.className = 'words';
-  tp.words.forEach(w => {
-    const b = document.createElement('button'); b.className = 'word';
-    b.innerHTML = `<i>${w[1]}</i><b>${w[0]}</b>${tr(w) ? `<small>${tr(w)}</small>` : ''}`;
-    b.onclick = () => { pop(); sayEn(w[0]); b.classList.remove('bounce'); void b.offsetWidth; b.classList.add('bounce'); };
-    grid.appendChild(b);
-  });
-  st.appendChild(grid);
-  backTo(() => englishModes(tp));
-}
-
-// 👂 Listen & find: hear (and read) the word, tap the right picture
-function englishListen(tp) {
-  const st = openGame('english');
-  $('gTitle').textContent = tp.icon + ' ' + t('listen');
-  const opts = shuffle(tp.words).slice(0, 4), target = opts[rnd(opts.length)];
-  st.innerHTML = `<div class="prompt">${t('find')}</div><div class="eng">${target[0]}</div>`;
-  const spk = document.createElement('button'); spk.className = 'speak'; spk.textContent = '🔊'; spk.onclick = () => sayEn(target[0]);
-  st.appendChild(spk);
-  st.appendChild(answerButtons(opts, target, w => `<span style="font-size:52px">${w[1]}</span>`, () => englishListen(tp)));
-  sayEn(target[0]);
-  backTo(() => englishModes(tp));
-}
-
-// 🔤 Spell: tap the letters in the right order
-function englishSpell(tp) {
-  const st = openGame('english');
-  $('gTitle').textContent = tp.icon + ' ' + t('spell');
-  const pool = tp.words.filter(w => /^[a-z]{2,6}$/.test(w[0]));
-  const w = pool[rnd(pool.length)], word = w[0];
-  let pos = 0;
-  st.innerHTML = `<div class="big" style="font-size:80px">${w[1]}</div>${tr(w) ? `<div class="prompt" style="font-size:18px;color:var(--muted)">${tr(w)}</div>` : ''}`;
-  const slots = document.createElement('div'); slots.className = 'slots';
-  [...word].forEach(() => { const s = document.createElement('span'); slots.appendChild(s); });
-  st.appendChild(slots);
-  const spk = document.createElement('button'); spk.className = 'speak'; spk.textContent = '🔊'; spk.onclick = () => sayEn(word);
-  st.appendChild(spk);
-  const tiles = document.createElement('div'); tiles.className = 'opts'; tiles.style.direction = 'ltr';
-  shuffle([...word]).forEach(ch => {
-    const b = document.createElement('button'); b.className = 'opt'; b.style.minWidth = b.style.height = '64px'; b.style.fontSize = '32px'; b.textContent = ch;
-    b.onclick = () => {
-      if (b.disabled) return;
-      if (ch === word[pos]) {
-        slots.children[pos].textContent = ch; pos++; b.disabled = true; b.style.visibility = 'hidden'; pop();
-        if (pos === word.length) { addStars(1); celebrate(w[1], t('great')); setTimeout(() => sayEn(word), 900); setTimeout(() => englishSpell(tp), 1600); }
-      } else { b.classList.add('bad'); oops(); setTimeout(() => b.classList.remove('bad'), 450); }
-    };
-    tiles.appendChild(b);
-  });
-  st.appendChild(tiles);
-  backTo(() => englishModes(tp));
-}
-
 /* ──── 6. Drawing */
 const cv = $('canvas'), cx = cv.getContext('2d');
 let pen = { color: '#ff4d4d', size: 8, erase: false }, history = [], drawing = false, last = null;
@@ -731,5 +566,6 @@ $('dSave').onclick = () => {
 show('home');
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
+<script src="english.js"></script>
 </body>
 </html>
