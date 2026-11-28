@@ -552,7 +552,7 @@ function renderMenu() {
   document.querySelectorAll('.starN').forEach(e => e.textContent = num(stars()));
   $('tiles').innerHTML = '';
   GAMES.forEach(g => {
-    const b = document.createElement('button'); b.className = 'tile'; b.style.background = g.bg;
+    const b = document.createElement('button'); b.className = 'tile'; b.style.background = g.bg; b.dataset.g = g.id;
     b.innerHTML = `<i>${g.icon}</i>${t(g.id)}`;
     b.onclick = () => { pop(); g.run(); };
     $('tiles').appendChild(b);
@@ -748,5 +748,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 <script src="languages.js"></script>
 <script src="fun.js"></script>
 <script src="parent.js"></script>
+<script src="school.js"></script>
+<script src="rewards.js"></script>
 </body>
 </html>

@@ -77,7 +77,7 @@ function startFun() {
   st.appendChild(g);
 }
 const funBack = () => backTo(startFun);
-const ownedStickers = () => STICKERS.slice(0, Math.min(STICKERS.length, Math.floor(bestStars() / PER_STICKER)));
+const ownedStickers = () => [...STICKERS.slice(0, Math.min(STICKERS.length, Math.floor(bestStars() / PER_STICKER))), ...chestStickers()];
 
 /* ──── 🖼️ Sticker album: place earned stickers on a scene */
 const SCENES = { garden: { icon: '🌳', deco: [['🌳', 6, 38], ['🌷', 80, 70], ['☀️', 84, 6], ['☁️', 30, 8]] },

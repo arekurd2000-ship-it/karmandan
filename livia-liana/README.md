@@ -19,6 +19,13 @@ The app is in Kurdish (Sorani), Arabic and English.
 - 🧮 **More maths:** clock (o'clock / half past), shapes, patterns, shop & coins, missing number, bigger or smaller, take away.
 - 🔤 **Kurdish · Arabic:** Sorani alphabet and Arabic letters — learn, find the letter, listen, trace. Arabic uses the device voice; Kurdish letters can be recorded by a parent (stored on the device only).
 - 🎉 **Fun:** sticker album (place earned stickers on scenes), dress-up (items unlock with stars), colouring pages, piano with songs.
+- 🏫 **Linked to school:**
+  - 📒 **Homework:** in 👪 Parents, pick tonight's practice — a book unit plus tasks (read words, find the word, listen, spell, type, first sounds, spelling words, the unit story, maths) and how many of each. It can repeat every day. The girls see a 📒 Homework tile with a checklist; finishing it gives a ✅ teacher stamp and a 🎁 chest.
+  - ✏️ **Spelling words:** type the week's words from school in 👪 Parents (or fill them from a book unit). The girls practise them with *look, say, cover, write* and take a 📝 spelling test with a score.
+  - 📄 **Report for the teacher:** in 👪 Parents — days practised, homework done, spelling words and last test, words learned, tricky words, stories and units. Share it or print it.
+- 🗺️ **Adventure map:** the book units are islands on a path. Learning the unit's words, its games and its story fills each island; a finished island opens the next one and gives a 🎁 chest. Setting homework for a unit opens the map up to that unit.
+- 🐣 **My pet:** pick an egg. Every star won puts 🍎 food in the bowl; feeding makes the pet hatch and grow (with a bow, a star and finally a crown). Homework gives a 🍰 treat.
+- 🎁 **Treasure chest:** after homework, a spelling test of 80% or more, or a finished island — bonus stars, pet food or a rare sticker for the album.
 - 👪 **Parents** (behind a grown-up check): 📊 progress for each girl (stars, streak, words learned, tricky words, units, stories, revisions), ⏱️ daily time limit with a break screen, voice choice, birthday, photos, Kurdish recordings.
 - 🔢 **Counting:** count the pictures (1–10).
 - ➕ **Math:** easy addition with dots to count, or a harder level with + and − up to 20.

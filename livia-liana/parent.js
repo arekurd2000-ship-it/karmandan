@@ -85,6 +85,9 @@ function openParents() {
     box.appendChild(el('h2', '', `👪 ${t('parents')}`));
     const list = el('div', 'plist');
     const item = (txt, fn) => { const b = el('button', '', txt); b.onclick = () => { m.remove(); fn(); }; list.appendChild(b); };
+    item(`📒 ${t('setHw')}`, showSetHomework);
+    item(`✏️ ${t('setSpell')}`, showSetSpelling);
+    item(`📄 ${t('report')}`, () => showReport());
     item(`📊 ${t('progress')}`, showProgress);
     item(`⏱️ ${t('timeLimit')}`, showTimeLimit);
     item(`🔊 ${t('voiceTest')}`, () => $('voiceTest').onclick());
