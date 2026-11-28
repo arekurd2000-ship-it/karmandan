@@ -1,8 +1,8 @@
 /* Livia & Liana — caches the whole app so it works offline.
    When you change any file here, bump VERSION so devices update. */
-const VERSION = 'v15';
+const VERSION = 'v16';
 const CACHE = 'livia-liana-' + VERSION;
-const FILES = ['./', './index.html', './english.js', './skills.js', './family.js', './extras.js', './english2.js', './maths.js', './languages.js', './fun.js', './parent.js', './school.js', './rewards.js', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './photos/livia.jpg', './photos/liana.jpg'];
+const FILES = ['./', './index.html', './english.js', './skills.js', './family.js', './extras.js', './english2.js', './maths.js', './languages.js', './fun.js', './parent.js', './school.js', './rewards.js', './map.js', './study.js', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './photos/livia.jpg', './photos/liana.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

@@ -74,24 +74,6 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   .typedw.ok{color:var(--ok);border-color:var(--ok)} .typedw.bad{color:var(--bad);border-color:var(--bad)}
   .kb .go{grid-column:1 / -1;background:var(--ok);color:#fff;font-size:26px}
   .answer{font-size:26px;font-weight:900;direction:ltr;color:var(--ok)}
-  .mapwrap{position:relative;width:100%;max-width:460px;margin:0 auto;flex:none}
-  .mapwrap svg{position:absolute;inset:0;width:100%;height:100%}
-  .isle{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;width:120px}
-  .isle .land{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-size:44px;background:#bfe6a8;
-    box-shadow:0 6px 0 #8cc46e,0 10px 18px rgba(0,0,0,.12);position:relative}
-  .isle.done .land{background:#ffe08a;box-shadow:0 6px 0 #e6b84a,0 10px 18px rgba(0,0,0,.12)}
-  .isle.locked .land{background:#dcd6e2;box-shadow:0 6px 0 #bfb6c8;filter:grayscale(.8);opacity:.75}
-  .isle.now .land{animation:glow 1.6s ease-in-out infinite}
-  @keyframes glow{50%{box-shadow:0 6px 0 #8cc46e,0 0 0 10px rgba(255,201,60,.45)}}
-  .isle .lbl{font-size:13px;font-weight:900;background:var(--card);border-radius:10px;padding:1px 8px;box-shadow:0 2px 0 var(--line);white-space:nowrap}
-  .isle .prog{width:70px;height:7px;border-radius:4px;background:rgba(0,0,0,.08);overflow:hidden}
-  .isle .prog div{height:100%;background:var(--ok)}
-  .isle .flag{position:absolute;top:-10px;right:-8px;font-size:26px}
-  .isle .me{position:absolute;top:-44px;left:50%;transform:translateX(-50%);width:46px;height:46px;border-radius:50%;overflow:hidden;
-    background:var(--me-soft);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--me);display:grid;place-items:center;font-size:28px;animation:bob 1.2s ease-in-out infinite}
-  .isle .me img{width:100%;height:100%;object-fit:cover}
-  .isle .hwmark{position:absolute;bottom:-6px;left:-10px;font-size:24px}
-  @keyframes bob{50%{transform:translateX(-50%) translateY(-6px)}}
   .modal textarea{width:100%;min-height:120px;border-radius:14px;border:2px solid var(--line);padding:10px;font:inherit;font-size:18px;direction:ltr;
     -webkit-user-select:text;user-select:text;background:#fff;color:var(--ink)}
   .taskrow{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:6px 8px;box-shadow:0 2px 0 var(--line)}
@@ -245,6 +227,7 @@ const HW_TASKS = {
 };
 const HW_DEFAULT = { read: 5, listen: 5, spell: 3 };
 let HWRUN = null;   // the homework task being played: { k, need, got, unit, done }
+let MAPRUN = false; // a game opened from the map: Back returns to the map
 
 const hwOf = (id = kid.id) => store.get('hw_' + id, null);
 const hwLog = (id = kid.id) => store.get('hwlog_' + id, []);
@@ -264,7 +247,7 @@ function hwStory() {
 }
 
 function startHomework() {
-  HWRUN = null;
+  HWRUN = null; MAPRUN = false;
   const st = screen(`📒 ${t('homework')}`); st.style.justifyContent = 'flex-start';
   resetBack();
   const h = hwFresh();
@@ -343,9 +326,10 @@ wordPool = function (maxLen = 8) {
   return p.length >= 4 ? p : all;
 };
 const _backToS = backTo;
-backTo = function (fn) { _backToS(HWRUN ? startHomework : fn); };
+backTo = function (fn) { _backToS(HWRUN ? startHomework : MAPRUN ? startMap : fn); };
 const _screenS = screen;
 screen = function (title) {
+  $('game').classList.remove('mapmode');
   const st = _screenS(title);
   if (HWRUN) $('gTitle').insertAdjacentHTML('beforeend', ` <span class="hwpill">📒 ${HWRUN.done ? '✅' : `${num(HWRUN.got)}/${num(HWRUN.need)}`}</span>`);
   return st;
@@ -360,65 +344,7 @@ storyQuiz = function (s, i, right) {
   }
 };
 
-/* ═════════ 🗺️ ADVENTURE MAP ═════════ */
-const ISLANDS = [{ n: 0, icon: '🔤', name: ['ئەلفوبێ', 'الحروف', 'Alphabet'] }, ...UNITS.map(u => ({ n: u.n, icon: u.icon, name: u.name }))];
-const ISLAND_GOAL = 15;
-function islandScore(n, id = kid.id) {
-  const us = store.get(`u${n}_${id}`, 0);
-  if (n === 0) return us + Math.floor(store.get('abc_' + id, []).length / 2);
-  const learned = new Set(store.get('learned_' + id, []));
-  return us + UNITS[n - 1].words.filter(w => learned.has(w[0])).length + (store.get(`story${n}_${id}`, false) ? 4 : 0);
-}
-const islandDone = (n, id) => islandScore(n, id) >= ISLAND_GOAL;
-function mapState(id = kid.id) {
-  const done = ISLANDS.map(is => islandDone(is.n, id));
-  let cur = done.indexOf(false); if (cur < 0) cur = ISLANDS.length;
-  const open = Math.max(cur, store.get('mapOpen_' + id, 0));   // the school unit set with homework opens islands too
-  return { done, cur, open };
-}
-
-function startMap() {
-  HWRUN = null;
-  const st = screen(`🗺️ ${t('map')}`); st.style.justifyContent = 'flex-start';
-  resetBack();
-  const { done, cur, open } = mapState(), h = hwOf();
-  const STEP = 132, rows = ISLANDS.length + 1, H = rows * STEP + 40;
-  const pos = i => ({ x: i % 2 ? 72 : 28, y: 70 + i * STEP });
-  const wrap = el('div', 'mapwrap'); wrap.style.height = H + 'px';
-  let d = '';
-  for (let i = 0; i < rows; i++) {
-    const p = pos(i);
-    if (!i) d = `M ${p.x} ${p.y}`;
-    else { const q = pos(i - 1), my = (q.y + p.y) / 2; d += ` C ${q.x} ${my}, ${p.x} ${my}, ${p.x} ${p.y}`; }
-  }
-  wrap.innerHTML = `<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="#e6c9a8" stroke-width="10" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
-  ISLANDS.forEach((is, i) => {
-    const p = pos(i), locked = i > open, sc = Math.min(ISLAND_GOAL, islandScore(is.n));
-    const cls = 'isle' + (done[i] ? ' done' : '') + (locked ? ' locked' : '') + (i === cur ? ' now' : '');
-    const b = el('button', cls, `<div class="land">${locked ? '🔒' : is.icon}${done[i] ? '<span class="flag">⭐</span>' : ''}${h && h.unit === is.n && is.n ? '<span class="hwmark">📒</span>' : ''}${i === Math.min(cur, ISLANDS.length - 1) ? `<span class="me">${faceHTML(kid)}</span>` : ''}</div>
-      <span class="lbl">${is.n ? `${t('unit')} ${num(is.n)}` : is.name[L]}</span><span class="prog"><div style="width:${sc / ISLAND_GOAL * 100}%"></div></span>`);
-    b.style.left = p.x + '%'; b.style.top = p.y + 'px';
-    b.onclick = () => {
-      if (locked) { oops(); toast(t('locked')); return; }
-      pop();
-      if (is.n === 0) startAbc(true); else unitMenu(UNITS[is.n - 1]);
-      backTo(startMap);
-    };
-    wrap.appendChild(b);
-  });
-  const end = pos(ISLANDS.length), all = cur >= ISLANDS.length;
-  const c = el('div', 'isle' + (all ? ' done' : ' locked'), `<div class="land">🏰</div><span class="lbl">${t('castle')}</span>`);
-  c.style.left = end.x + '%'; c.style.top = end.y + 'px'; wrap.appendChild(c);
-  st.appendChild(wrap);
-  // scroll to the island the girl is on
-  setTimeout(() => { const s = $('game'); s.scrollTop = Math.max(0, pos(Math.min(cur, ISLANDS.length)).y - s.clientHeight / 2 + 60); }, 30);
-  // a newly finished island → celebration + chest
-  const seen = store.get('mapSeen_' + kid.id, []), fresh = ISLANDS.filter((is, i) => done[i] && !seen.includes(is.n));
-  if (fresh.length) {
-    store.set('mapSeen_' + kid.id, [...seen, ...fresh.map(is => is.n)]);
-    setTimeout(() => { celebrate(fresh[0].icon, t('island'), 1600); setTimeout(openChest, 1700); }, 500);
-  }
-}
+/* 🗺️ The adventure map lives in map.js */
 
 /* ═════════ 👪 PARENTS: set homework · spelling words · report ═════════ */
 function parentModal(title) {
@@ -565,7 +491,7 @@ function showReport(sel = KIDS[0].id) {
 GAMES.splice(1, 0, { id: 'map', icon: '🗺️', bg: '#dff3ff', run: () => startMap() });
 const _renderMenuS = renderMenu;
 renderMenu = function () {
-  HWRUN = null;
+  HWRUN = null; MAPRUN = false;
   _renderMenuS();
   const tiles = $('tiles');
   if (spellWords().length) {
