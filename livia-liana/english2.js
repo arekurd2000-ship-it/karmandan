@@ -74,7 +74,7 @@ function runRevision(r, i, score) {
   let tries = 0, done = false;
   st.appendChild(renderQ(q, (ok, b) => {
     if (done) return;
-    if (!ok) { tries++; b.classList.add('bad'); oops(); setTimeout(() => b.classList.remove('bad'), 450); return; }
+    if (!ok) { tries++; b.classList.add('bad'); wrong(); setTimeout(() => b.classList.remove('bad'), 450); return; }
     done = true; b.classList.add('ok'); yay();
     if (q.after) sayEn(q.after);
     setTimeout(() => runRevision(r, i + 1, score + (tries ? 0 : 1)), q.after ? 2000 : 900);
@@ -132,7 +132,7 @@ function wSentence() {
       if (o.w === words[pos]) {
         target.appendChild(el('span', '', o.w)); b.remove(); pos++; pop();
         if (pos === words.length) { streak++; addStars(1); celebrate('🧱', t('great')); setTimeout(() => sayEn(sent), 800); setTimeout(again(wSentence, 'writing'), 2600); }
-      } else { streak = 0; b.classList.add('bad'); oops(); setTimeout(() => b.classList.remove('bad'), 450); }
+      } else { streak = 0; b.classList.add('bad'); wrong(); setTimeout(() => b.classList.remove('bad'), 450); }
     };
     tiles.appendChild(b);
   });

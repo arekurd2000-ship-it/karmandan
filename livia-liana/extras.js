@@ -146,7 +146,7 @@ function startRace() {
     const p = players[i];
     if (over || p.el.classList.contains('locked')) return;
     if (!ok) {   // wrong: this player waits a moment
-      b.classList.add('bad'); oops(); p.el.classList.add('locked');
+      b.classList.add('bad'); oops(); loseStar(1, p.k.id); p.el.classList.add('locked');
       clearTimeout(lockT[i]); lockT[i] = setTimeout(() => p.el.classList.remove('locked'), 1200);
       return;
     }
@@ -160,7 +160,7 @@ function startRace() {
     winner.el.classList.add('win'); confetti(); tone([523, 659, 784, 1047, 784, 1047], 0.14, 'triangle');
     players.forEach(p => {
       const won = p === winner, add = won ? 3 : 1;
-      store.set('stars_' + p.k.id, store.get('stars_' + p.k.id, 0) + add);
+      giveStars(p.k.id, add);
       p.el.innerHTML = `<div class="end"><div style="font-size:70px">${won ? '🏆' : '🎖️'}</div>
         <div>${won ? `${p.k.name} ${t('raceWin')}` : t('wellDone')}</div><div style="font-size:18px">⭐ +${num(add)}</div>
         <div class="row"><button type="button" class="again">🔁 ${t('again')}</button><button type="button" class="ghost home">🏠 ${t('home')}</button></div></div>`;
@@ -198,7 +198,7 @@ function startDaily() {
     let done = false;
     st.appendChild(renderQ(q, (ok, b) => {
       if (done) return;
-      if (!ok) { tries++; b.classList.add('bad'); oops(); setTimeout(() => b.classList.remove('bad'), 450); return; }
+      if (!ok) { tries++; b.classList.add('bad'); wrong(); setTimeout(() => b.classList.remove('bad'), 450); return; }
       done = true; if (tries === 0) first++; b.classList.add('ok'); addStars(1); celebrate('⭐', t('great'));
       if (q.after) setTimeout(() => sayEn(q.after), 700);
       setTimeout(() => { i++; i < N ? next() : finish(); }, q.after && q.wide ? 2200 : 1500);
@@ -406,7 +406,7 @@ function storyQuiz(s, i, right) {
     b.onclick = () => {
       if (done) return;
       if (o === fill(q.ans)) { done = true; b.classList.add('ok'); addStars(1); celebrate('⭐', t('great')); if (!q.pics) setTimeout(() => sayEn(o), 600); setTimeout(() => storyQuiz(s, i + 1, right + (tries ? 0 : 1)), 1700); }
-      else { tries++; b.classList.add('bad'); oops(); setTimeout(() => b.classList.remove('bad'), 450); }
+      else { tries++; b.classList.add('bad'); wrong(); setTimeout(() => b.classList.remove('bad'), 450); }
     };
     box.appendChild(b);
   });

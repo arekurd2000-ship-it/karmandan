@@ -39,6 +39,10 @@
     display:grid;place-items:center;font-size:24px;flex:none}
   .stars{display:flex;align-items:center;gap:4px;background:var(--card);border-radius:24px;padding:8px 14px;
     box-shadow:0 3px 0 var(--line);font-weight:800;flex:none}
+  .stars.lost{animation:lost .5s ease}
+  @keyframes lost{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .minus{position:fixed;z-index:60;pointer-events:none;font-weight:900;font-size:22px;color:#e5484d;animation:minus 1s ease-out forwards}
+  @keyframes minus{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(34px)}}
 
   /* home */
   #home{justify-content:center;align-items:center;gap:22px;text-align:center}
@@ -385,15 +389,43 @@ if ('speechSynthesis' in window) {
 
 /* ──── Stars & stickers */
 const stars = () => store.get('stars_' + kid.id, 0);
+/* Highest star count ever reached. Stickers and dress-up items come from this,
+   so a reward stays earned even after a wrong answer takes a star away. */
+const bestStars = (id = kid.id) => Math.max(store.get('best_' + id, 0), store.get('stars_' + id, 0));
+function giveStars(id, n) {
+  const best = bestStars(id), after = store.get('stars_' + id, 0) + n;
+  store.set('stars_' + id, after);
+  if (after > best) store.set('best_' + id, after);
+}
 function addStars(n) {
-  const before = stars(), after = before + n;
-  store.set('stars_' + kid.id, after);
-  document.querySelectorAll('.starN').forEach(e => e.textContent = num(after));
+  const before = bestStars();
+  giveStars(kid.id, n);
+  const after = bestStars();
+  document.querySelectorAll('.starN').forEach(e => e.textContent = num(stars()));
   if (Math.floor(after / PER_STICKER) > Math.floor(before / PER_STICKER)) {
     const s = STICKERS[(Math.floor(after / PER_STICKER) - 1) % STICKERS.length];
     setTimeout(() => { celebrate(s, t('newSt'), 1800); }, 700);
   }
 }
+
+/* Wrong answer → lose 1 star (never below 0) */
+function loseStar(n = 1, id = kid.id) {
+  const before = store.get('stars_' + id, 0), after = Math.max(0, before - n);
+  if (after === before) return;
+  store.set('best_' + id, bestStars(id));   // remember the high mark before going down
+  store.set('stars_' + id, after);
+  if (id !== kid.id) return;
+  document.querySelectorAll('.starN').forEach(e => {
+    e.textContent = num(after);
+    const box = e.closest('.stars'), r = box.getBoundingClientRect();
+    if (!r.width) return;
+    box.classList.remove('lost'); void box.offsetWidth; box.classList.add('lost');
+    const m = document.createElement('div'); m.className = 'minus'; m.textContent = '−' + n + ' ⭐';
+    m.style.left = r.left + 'px'; m.style.top = (r.bottom + 4) + 'px';
+    document.body.appendChild(m); setTimeout(() => m.remove(), 1000);
+  });
+}
+const wrong = () => { oops(); loseStar(1); };
 
 /* ──── Confetti + toast */
 const pc = $('party'), px = pc.getContext('2d');
@@ -520,17 +552,18 @@ function renderMenu() {
   document.querySelectorAll('.starN').forEach(e => e.textContent = num(stars()));
   $('tiles').innerHTML = '';
   GAMES.forEach(g => {
-    const b = document.createElement('button'); b.className = 'tile'; b.style.background = g.bg;
+    const b = document.createElement('button'); b.className = 'tile'; b.style.background = g.bg; b.dataset.g = g.id;
     b.innerHTML = `<i>${g.icon}</i>${t(g.id)}`;
     b.onclick = () => { pop(); g.run(); };
     $('tiles').appendChild(b);
   });
-  const s = stars(), got = Math.floor(s / PER_STICKER);
+  // stickers stay earned; after losing stars, win them back to grow towards the next one
+  const s = stars(), got = Math.floor(bestStars() / PER_STICKER), goal = (got + 1) * PER_STICKER;
   $('stTitle').textContent = t('stTitle');
   $('stRow').textContent = got ? Array.from({ length: got }, (_, i) => STICKERS[i % STICKERS.length]).join('') : '';
   if (!got) $('stRow').innerHTML = `<span style="font-size:16px;color:var(--muted);letter-spacing:0">${t('noSt')}</span>`;
-  $('stMeter').style.width = (s % PER_STICKER) / PER_STICKER * 100 + '%';
-  $('stNext').textContent = num(PER_STICKER - s % PER_STICKER) + ' ' + t('stNext');
+  $('stMeter').style.width = Math.max(0, PER_STICKER - (goal - s)) / PER_STICKER * 100 + '%';
+  $('stNext').textContent = num(goal - s) + ' ' + t('stNext');
 }
 
 function openGame(titleKey) {
@@ -550,7 +583,7 @@ function answerButtons(options, correct, label, next) {
     b.onclick = () => {
       if (done) return;
       if (o === correct) { done = true; b.classList.add('ok'); addStars(1); celebrate('⭐', t('great')); setTimeout(next, 1300); }
-      else { b.classList.add('bad'); oops(); setTimeout(() => b.classList.remove('bad'), 450); }
+      else { b.classList.add('bad'); wrong(); setTimeout(() => b.classList.remove('bad'), 450); }
     };
     box.appendChild(b);
   });
@@ -611,7 +644,7 @@ function startColors() {
     b.onclick = () => {
       if (done) return;
       if (c === target) { done = true; b.classList.add('ok'); addStars(1); celebrate('🎨', t('great')); setTimeout(startColors, 1300); }
-      else { b.classList.add('bad'); oops(); say(c.n[L]); setTimeout(() => b.classList.remove('bad'), 450); }
+      else { b.classList.add('bad'); wrong(); say(c.n[L]); setTimeout(() => b.classList.remove('bad'), 450); }
     };
     box.appendChild(b);
   });
@@ -715,5 +748,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 <script src="languages.js"></script>
 <script src="fun.js"></script>
 <script src="parent.js"></script>
+<script src="school.js"></script>
+<script src="rewards.js"></script>
 </body>
 </html>

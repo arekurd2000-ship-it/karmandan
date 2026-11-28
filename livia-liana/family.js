@@ -84,7 +84,7 @@ function birthdayParty() {
     // birthday present: 5 stars each, once per birthday
     const year = new Date().getFullYear();
     if (isBirthdayToday() && store.get('bdayGift', 0) !== year) {
-      KIDS.forEach(k => store.set('stars_' + k.id, store.get('stars_' + k.id, 0) + 5));
+      KIDS.forEach(k => giveStars(k.id, 5));
       store.set('bdayGift', year);
     }
     ov.remove(); confetti(); yay(); renderHome();
