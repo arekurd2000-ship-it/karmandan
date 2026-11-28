@@ -51,6 +51,8 @@
   .kid small{color:var(--muted);font-weight:700}
   .kid.livia .face{background:var(--livia-soft)} .kid.livia b{color:var(--livia)}
   .kid.liana .face{background:var(--liana-soft)} .kid.liana b{color:var(--liana)}
+  .voicetest{padding:10px 18px;border-radius:20px;background:var(--card);box-shadow:0 3px 0 var(--line);font-weight:800;font-size:16px}
+  .voicehelp{max-width:360px;background:var(--card);border-radius:18px;padding:12px 14px;font-size:14px;line-height:1.6;color:var(--ink);box-shadow:0 3px 0 var(--line);text-align:start}
   .lang{display:flex;gap:8px}
   .lang button{padding:8px 14px;border-radius:16px;background:var(--card);box-shadow:0 3px 0 var(--line);font-weight:700;font-size:15px}
   .lang button.on{background:var(--ink);color:#fff;box-shadow:none}
@@ -132,6 +134,8 @@
   <div class="lang" id="langs"></div>
   <h1 id="who"></h1>
   <div class="kids" id="kids"></div>
+  <button class="voicetest" id="voiceTest" type="button">🔊</button>
+  <div class="voicehelp hidden" id="voiceHelp"></div>
 </section>
 
 <!-- ───────── Activity menu ───────── -->
@@ -226,6 +230,13 @@ const T = {
   noSt:     ['یاری بکە بۆ بەدەستهێنانی ستیکەر ✨', 'العبي لتربحي ملصقات ✨', 'Play to win stickers ✨'],
   again:    ['دووبارە', 'مرة أخرى', 'Play again'],
   tapLetter:['پیتێک هەڵبژێرە', 'اختاري حرفاً', 'Pick a letter'],
+  voiceTest:['تاقیکردنەوەی دەنگ', 'تجربة الصوت', 'Test the voice'],
+  voiceYes: ['✅ دەنگی ئینگلیزی کار دەکات. ئەگەر هیچ نابیستیت، دەنگی ئامێرەکە بەرز بکەرەوە و دوگمەی بێدەنگی (Silent) بکوژێنەرەوە.',
+             '✅ الصوت الإنجليزي يعمل. إذا لم تسمعي شيئاً، ارفعي صوت الجهاز وأوقفي الوضع الصامت.',
+             '✅ An English voice was found. If you hear nothing, turn the volume up and switch off silent mode.'],
+  voiceNo:  ['❌ هیچ دەنگێکی ئینگلیزی لەم ئامێرەدا نییە.<br><b>iPhone/iPad:</b> Settings › Accessibility › Spoken Content › Voices › English › دابەزاندنی دەنگێک.<br><b>Android:</b> Settings › Text-to-speech › Google › Install voice data › English.<br>پاشان ئەپەکە دابخە و دووبارە بیکەرەوە.',
+             '❌ لا يوجد صوت إنجليزي على هذا الجهاز.<br><b>iPhone/iPad:</b> الإعدادات › تسهيلات الاستخدام › المحتوى المنطوق › الأصوات › English › نزّلي صوتاً.<br><b>Android:</b> الإعدادات › تحويل النص إلى كلام › Google › تثبيت بيانات الصوت › English.<br>ثم أغلقي التطبيق وافتحيه من جديد.',
+             '❌ No English voice on this device.<br><b>iPhone/iPad:</b> Settings › Accessibility › Spoken Content › Voices › English › download a voice.<br><b>Android:</b> Settings › Text-to-speech › Google › Install voice data › English.<br>Then close the app and open it again.'],
   english:  ['ئینگلیزی', 'الإنجليزية', 'English'],
   pickTopic:['بابەتێک هەڵبژێرە', 'اختاري موضوعاً', 'Pick a topic'],
   learn:    ['فێربوون', 'تعلّم', 'Learn'],
@@ -280,19 +291,50 @@ const yay = () => tone([523, 659, 784, 1047], 0.1, 'triangle');
 const oops = () => tone([300, 220], 0.15, 'sine');
 const pop = () => tone([880], 0.06, 'triangle');
 
-/* ──── Speech: only used when the device has a voice for the language */
+/* ──── Speech (text-to-speech built into the phone/tablet)
+   • Phones load their voice list late, so we keep listening for it and,
+     if the list is still empty, speak anyway with just a language code.
+   • iPhone/iPad only allow speech after a tap, so the first tap "unlocks" it. */
+let VOICES = [];
+function loadVoices() { try { VOICES = speechSynthesis.getVoices() || []; } catch (e) { VOICES = []; } }
+const PREFERRED = { en: /samantha|karen|daniel|google (us|uk) english|en-us|en-gb|english/i, ar: /maged|tarik|google|arab/i };
+function voiceFor(code) {
+  if (!VOICES.length) loadVoices();
+  const list = VOICES.filter(v => v.lang.toLowerCase().replace('_', '-').startsWith(code));
+  if (!list.length) return null;
+  const pref = PREFERRED[code];
+  return (pref && list.find(v => pref.test(v.name) && v.localService)) || list.find(v => v.localService) || list[0];
+}
+const hasVoice = code => !!voiceFor(code);
+let lastUtterance = null; // keep a reference so Chrome doesn't drop it mid-sentence
 function say(text, langIdx = L) {
   try {
-    if (!('speechSynthesis' in window)) return;
+    if (!('speechSynthesis' in window) || !text) return;
     const code = LANGS[langIdx].speech;
-    const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(code));
-    if (!voice) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang; u.rate = 0.85; u.pitch = 1.15;
-    speechSynthesis.speak(u);
+    const voice = voiceFor(code);
+    // Kurdish has no voice on most devices: skip quietly. For other languages, if the
+    // voice list hasn't loaded yet, still try with just the language code.
+    if (!voice && code === 'ckb') return;
+    const u = new SpeechSynthesisUtterance(String(text));
+    if (voice) u.voice = voice;
+    u.lang = voice ? voice.lang : (code === 'en' ? 'en-US' : code === 'ar' ? 'ar-SA' : code);
+    u.rate = 0.85; u.pitch = 1.1; u.volume = 1;
+    lastUtterance = u;
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    speechSynthesis.resume();
+    setTimeout(() => speechSynthesis.speak(u), 60); // speaking right after cancel() is dropped on some browsers
   } catch (e) {}
 }
-if ('speechSynthesis' in window) speechSynthesis.getVoices();
+if ('speechSynthesis' in window) {
+  loadVoices();
+  try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; }
+  // iPhone/iPad: the first speech must happen inside a tap — speak a silent word on the first touch
+  const unlock = () => {
+    try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+    window.removeEventListener('pointerdown', unlock, true);
+  };
+  window.addEventListener('pointerdown', unlock, true);
+}
 
 /* ──── Stars & stickers */
 const stars = () => store.get('stars_' + kid.id, 0);
@@ -349,6 +391,11 @@ function applyLang() {
 function renderHome() {
   applyLang();
   $('who').textContent = t('who');
+  $('voiceTest').textContent = '🔊 ' + t('voiceTest');
+  $('voiceTest').onclick = () => {
+    say('Hello Livia! Hello Liana! Let us learn English.', 2);
+    setTimeout(() => { $('voiceHelp').innerHTML = hasVoice('en') ? t('voiceYes') : t('voiceNo'); $('voiceHelp').classList.remove('hidden'); }, 400);
+  };
   $('langs').innerHTML = '';
   LANGS.forEach((lg, i) => {
     const b = document.createElement('button'); b.textContent = lg.label; b.className = i === L ? 'on' : '';

@@ -55,7 +55,7 @@ function distractors(pool, target, n) {
   return out;
 }
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
-const voiceOK = () => { try { return speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith('en')); } catch (e) { return false; } };
+const voiceOK = () => hasVoice('en') || !VOICES.length; // empty list = not loaded yet, don't warn
 
 /* ──── Styles */
 document.head.insertAdjacentHTML('beforeend', `<style>
