@@ -133,16 +133,42 @@ $('in-go').textContent = t('inGo');
 
 /* ──── تحميل التطبيق داخل الإطار */
 const frame = $('app');
-let loaded = false, slowT;
-function openApp() {
-  if (!navigator.onLine) { $('offline').classList.remove('hidden'); return; }
-  $('offline').classList.add('hidden');
-  $('splash').classList.remove('hidden');
-  $('slow').classList.add('hidden'); $('retry1').classList.add('hidden');
-  loaded = false;
-  frame.src = APP_URL + (APP_URL.includes('?') ? '&' : '?') + 'pwa=1';
+const PROBE_URL = 'https://www.google.com/generate_204'; // رابط صغير جداً لفحص الإنترنت الحقيقي
+let loaded = false, slowT, retryT, opening = false;
+
+// هل يوجد إنترنت فعلاً؟ (الهاتف قد يكون متصلاً بـ Wi-Fi بلا إنترنت، و navigator.onLine يقول «نعم»)
+async function hasInternet() {
+  if (!navigator.onLine) return false;
+  const ctrl = 'AbortController' in window ? new AbortController() : null;
+  const timer = setTimeout(() => ctrl && ctrl.abort(), 8000);
+  try { await fetch(PROBE_URL, { mode: 'no-cors', cache: 'no-store', signal: ctrl && ctrl.signal }); return true; }
+  catch (e) { return false; }
+  finally { clearTimeout(timer); }
+}
+
+function showOffline() {
   clearTimeout(slowT);
-  slowT = setTimeout(() => { if (!loaded) { $('slow').classList.remove('hidden'); $('retry1').classList.remove('hidden'); } }, 20000);
+  $('splash').classList.add('hidden');
+  $('offline').classList.remove('hidden');
+  // حدث «online» لا يصل دائماً على الهاتف، لذا نعيد الفحص كل 15 ثانية
+  clearTimeout(retryT);
+  retryT = setTimeout(openApp, 15000);
+}
+
+async function openApp() {
+  if (opening) return;
+  opening = true;
+  clearTimeout(retryT);
+  try {
+    if (!(await hasInternet())) { loaded = false; showOffline(); return; }
+    $('offline').classList.add('hidden');
+    $('splash').classList.remove('hidden');
+    loaded = false;
+    frame.src = APP_URL + (APP_URL.includes('?') ? '&' : '?') + 'pwa=1';
+    clearTimeout(slowT);
+    // بعد 8 ثوانٍ تُخفى شاشة البدء على أي حال، ليظهر ما في الإطار (التطبيق أو رسالة خطأ من Google)
+    slowT = setTimeout(() => { if (!loaded) $('splash').classList.add('hidden'); }, 8000);
+  } finally { opening = false; }
 }
 frame.addEventListener('load', () => {
   if (!frame.src) return;
@@ -150,7 +176,24 @@ frame.addEventListener('load', () => {
   setTimeout(() => $('splash').classList.add('hidden'), 250); // مهلة قصيرة ليرسم التطبيق شاشته الأولى
 });
 $('retry1').onclick = $('retry2').onclick = openApp;
+
+// انقطع الإنترنت أثناء الاستخدام: نعرض شاشة «لا يوجد اتصال» بدل صفحة خطأ داخل الإطار
+window.addEventListener('offline', () => { loaded = false; showOffline(); });
+// عاد الإنترنت: نعيد فتح التطبيق
 window.addEventListener('online', () => { if (!loaded || !$('offline').classList.contains('hidden')) openApp(); });
+// رجع المستخدم إلى التطبيق بعد أن كان في الخلفية: نتأكد أن الاتصال ما زال يعمل
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && !$('offline').classList.contains('hidden')) openApp();
+});
+
+// التطبيق يطلب إعادة فتحه (مثلاً بعد تغيير اللغة): نعيد تحميل الإطار بدل صفحة فارغة
+window.addEventListener('message', e => {
+  let host = '';
+  try { host = new URL(e.origin).hostname; } catch (_) { return; }
+  if (e.data !== 'karmendan:reload' || !/\.googleusercontent\.com$/.test(host)) return;
+  try { e.source.postMessage('karmendan:reload-ack', e.origin); } catch (_) {}
+  openApp();
+});
 openApp();
 
 /* ──── تسجيل الـ Service Worker */
