@@ -6,7 +6,7 @@
      داخل الإطار (iframe) وهي خارج نطاق هذا الـ Service Worker.
    عند تعديل أي ملف في الغلاف: غيّر رقم الإصدار VERSION ليتحدّث عند المستخدمين.
    ═══════════════════════════════════════════════════════════════ */
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = 'karmendan-shell-' + VERSION;
 const SHELL = [
   './',
@@ -39,13 +39,22 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return; // Google وغيره: بلا تدخل
   if (url.pathname.includes('/livia-liana/')) return; // تطبيق الأطفال له Service Worker خاص به
 
-  // فتح الصفحة: من الشبكة أولاً (لأحدث نسخة)، ومن الذاكرة عند انقطاع الإنترنت
+  // فتح الصفحة: من الشبكة أولاً (لأحدث نسخة)، ومن الذاكرة عند انقطاع الإنترنت.
+  // إذا كانت الشبكة بطيئة جداً (أكثر من 4 ثوانٍ) نفتح النسخة المخزّنة فوراً بدل شاشة بيضاء.
   if (req.mode === 'navigate') {
-    event.respondWith(
+    event.respondWith(new Promise(resolve => {
+      let done = false;
+      const fromCache = () => caches.match('./index.html');
+      const timer = setTimeout(() => fromCache().then(hit => { if (hit && !done) { done = true; resolve(hit); } }), 4000);
       fetch(req)
-        .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return res; })
-        .catch(() => caches.match('./index.html'))
-    );
+        .then(res => {
+          if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); }
+          if (!done) { done = true; clearTimeout(timer); resolve(res); }
+        })
+        .catch(() => fromCache().then(hit => {
+          if (!done) { done = true; clearTimeout(timer); resolve(hit || Response.error()); }
+        }));
+    }));
     return;
   }
 
