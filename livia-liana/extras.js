@@ -341,8 +341,10 @@ function readLine(text, spans) {
   clearInterval(readTimer); spans.forEach(s => s.classList.remove('lit'));
   try {
     if (!('speechSynthesis' in window)) return;
-    const v = voiceFor('en'), u = new SpeechSynthesisUtterance(text);
+    // same rule as say(): on iPhone/iPad use the device's own voice unless a parent picked one
+    const best = voiceFor('en'), v = best && (!IOS || store.get('voice_en', null) === best.name) ? best : null, u = new SpeechSynthesisUtterance(text);
     if (v) u.voice = v; u.lang = v ? v.lang : 'en-US'; u.rate = 0.8;
+    u.onerror = e => { if (v && e && !['interrupted', 'canceled', 'not-allowed'].includes(e.error)) store.set('badVoices', [...new Set([...badVoices(), v.name])]); };
     const starts = []; let pos = 0; spans.forEach(s => { const i = text.indexOf(s.textContent, pos); starts.push(i); pos = i + s.textContent.length; });
     let gotBoundary = false;
     const light = k => spans.forEach((s, j) => s.classList.toggle('lit', j === k));
@@ -357,8 +359,8 @@ function readLine(text, spans) {
     };
     u.onend = () => { clearInterval(readTimer); setTimeout(() => spans.forEach(s => s.classList.remove('lit')), 300); };
     lastUtterance = u;
-    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
-    speechSynthesis.resume(); setTimeout(() => speechSynthesis.speak(u), 60);
+    if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(() => { speechSynthesis.resume(); speechSynthesis.speak(u); }, 60); }
+    else { speechSynthesis.resume(); speechSynthesis.speak(u); }   // at once, still inside the tap (iPhone/iPad)
   } catch (e) {}
 }
 

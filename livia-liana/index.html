@@ -329,9 +329,14 @@ const pop = () => tone([880], 0.06, 'triangle');
 let VOICES = [];
 function loadVoices() { try { VOICES = speechSynthesis.getVoices() || []; } catch (e) { VOICES = []; } }
 // Rank voices: high-quality ones first (Enhanced/Premium/Natural), clear known voices next
+// iPhone/iPad (iPadOS also reports itself as a Mac with a touch screen)
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function voiceScore(v, code) {
   let s = 0;
-  if (/enhanced|premium|natural|neural|siri/i.test(v.name)) s += 8;
+  // Siri voices can't be used by web pages on iPhone/iPad (they stay silent), and
+  // Enhanced/Premium voices only work there once downloaded — so don't favour them on iOS.
+  if (/siri/i.test(v.name)) s -= IOS ? 30 : 0;
+  else if (/enhanced|premium|natural|neural/i.test(v.name)) s += IOS ? 0 : 8;
   if (code === 'en' && /samantha|ava|allison|susan|karen|daniel|serena|moira|google (us|uk) english|aria|jenny|libby|sonia/i.test(v.name)) s += 4;
   if (code === 'ar' && /maged|tarik|laila|google|hamed|zariyah/i.test(v.name)) s += 4;
   if (/^(en-us|en-gb|en-au)/i.test(v.lang.replace('_', '-'))) s += 2;
@@ -343,16 +348,19 @@ function voicesFor(code) {
   if (!VOICES.length) loadVoices();
   return VOICES.filter(v => v.lang.toLowerCase().replace('_', '-').startsWith(code)).sort((a, b) => voiceScore(b, code) - voiceScore(a, code));
 }
+// Voices that failed on this device (spoke nothing / gave an error) are skipped next time
+const badVoices = () => store.get('badVoices', []);
 function voiceFor(code) {
-  const list = voicesFor(code);
+  const bad = badVoices(), list = voicesFor(code).filter(v => !bad.includes(v.name));
   if (!list.length) return null;
-  const chosen = store.get('voice_' + code, null);   // a voice picked on the home screen
+  const chosen = store.get('voice_' + code, null);   // a voice picked in Parents › Test the voice
   return (chosen && list.find(v => v.name === chosen)) || list[0];
 }
-const hasVoice = code => !!voiceFor(code);
+const hasVoice = code => voicesFor(code).length > 0;
 let lastUtterance = null; // keep a reference so Chrome doesn't drop it mid-sentence
 let lastSaid = '', lastSaidAt = 0;
-function say(text, langIdx = L) {
+let speechOK = false;   // becomes true once this device has really spoken
+function say(text, langIdx = L, retry = false) {
   try {
     if (!('speechSynthesis' in window) || !text) return;
     const code = LANGS[langIdx].speech;
@@ -364,27 +372,49 @@ function say(text, langIdx = L) {
     // Short words are said slowly and with a full stop, so they sound like the end of a
     // sentence (clear) instead of a quick fragment. Asking again for the same word → slower still.
     const single = !/\s/.test(text) || text.length <= 3;
-    const again = text === lastSaid && Date.now() - lastSaidAt < 8000;
+    const again = !retry && text === lastSaid && Date.now() - lastSaidAt < 8000;
     lastSaid = text; lastSaidAt = Date.now();
     const u = new SpeechSynthesisUtterance(single && !/[.!?]$/.test(text) ? text + '.' : text);
-    if (voice) u.voice = voice;
-    u.lang = voice ? voice.lang : (code === 'en' ? 'en-US' : code === 'ar' ? 'ar-SA' : code);
+    // iPhone/iPad: use the phone's own voice for the language (always works) unless a parent
+    // picked one. Elsewhere use the best-ranked voice. A retry always uses the default voice.
+    const useVoice = !!voice && !retry && (!IOS || store.get('voice_' + code, null) === voice.name);
+    if (useVoice) u.voice = voice;
+    u.lang = useVoice ? voice.lang : (code === 'en' ? 'en-US' : code === 'ar' ? 'ar-SA' : code);
     u.rate = (single ? 0.72 : 0.85) * (again ? 0.75 : 1); u.pitch = 1; u.volume = 1;
+    u.onstart = () => { speechOK = true; };
+    // A voice that fails is remembered and skipped; say it again with the default voice.
+    // ('not-allowed' = no tap yet on iPhone: not the voice's fault.)
+    u.onerror = e => {
+      const err = e && e.error;
+      if (retry || err === 'interrupted' || err === 'canceled' || err === 'not-allowed') return;
+      if (useVoice) store.set('badVoices', [...new Set([...badVoices(), voice.name])]);
+      say(text, langIdx, true);
+    };
     lastUtterance = u;
-    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
-    speechSynthesis.resume();
-    setTimeout(() => speechSynthesis.speak(u), 60); // speaking right after cancel() is dropped on some browsers
+    if (speechSynthesis.speaking || speechSynthesis.pending) {
+      speechSynthesis.cancel();
+      setTimeout(() => { speechSynthesis.resume(); speechSynthesis.speak(u); }, 60); // speaking right after cancel() is dropped on some browsers
+    } else {
+      // speak at once, still inside the tap: iPhone/iPad only allow speech that starts from a tap
+      speechSynthesis.resume(); speechSynthesis.speak(u);
+    }
   } catch (e) {}
 }
 if ('speechSynthesis' in window) {
   loadVoices();
   try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; }
-  // iPhone/iPad: the first speech must happen inside a tap — speak a silent word on the first touch
+  // iPhone/iPad: speech is blocked until it is started from a real tap. Safari does not count a
+  // finger's "pointerdown" as a tap, so unlock on touchend / click, and keep trying until it works.
   const unlock = () => {
-    try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
-    window.removeEventListener('pointerdown', unlock, true);
+    if (speechOK) { ['touchend', 'click', 'keydown'].forEach(ev => window.removeEventListener(ev, unlock, true)); return; }
+    if (speechSynthesis.speaking || speechSynthesis.pending) return;
+    try {
+      const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'en-US';
+      u.onstart = u.onend = () => { speechOK = true; };
+      speechSynthesis.resume(); speechSynthesis.speak(u);
+    } catch (e) {}
   };
-  window.addEventListener('pointerdown', unlock, true);
+  ['touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, unlock, true));
 }
 
 /* ──── Stars & stickers */
@@ -493,13 +523,18 @@ function choosePhoto(k) {
 /* ──── Voice picker: list the device's English voices, tap one to hear and keep it */
 function voicePicker() {
   const list = voicesFor('en').filter(v => voiceScore(v, 'en') > -10).slice(0, 8);
-  if (list.length < 2) return;
-  const cur = voiceFor('en'), box = document.createElement('div'); box.className = 'voices';
+  if (!list.length) return;
+  const chosen = store.get('voice_en', null), cur = IOS && !chosen ? null : voiceFor('en'), box = document.createElement('div'); box.className = 'voices';
   box.innerHTML = `<b>${t('pickVoice')}</b>`;
+  // automatic: on iPhone/iPad the device's own voice (always works), elsewhere the best-ranked one
+  const def = document.createElement('button'); def.className = !chosen ? 'on' : '';
+  def.textContent = (!chosen ? '✓ ' : '') + '📱 Automatic (recommended)';
+  def.onclick = () => { store.set('voice_en', null); store.set('badVoices', []); say('Find the fish. Fish. Fan. Fun.', 2); voicePicker(); };
+  box.appendChild(def);
   list.forEach(v => {
-    const b = document.createElement('button'); b.className = v === cur ? 'on' : '';
-    b.textContent = (v === cur ? '✓ ' : '') + v.name.replace(/\s*\((.*?)\)/g, (m, x) => /enhanced|premium|natural/i.test(x) ? ' ⭐' : '').trim() + ' · ' + v.lang;
-    b.onclick = () => { store.set('voice_en', v.name); say('Find the fish. Fish. Fan. Fun.', 2); voicePicker(); };
+    const b = document.createElement('button'); b.className = chosen && v === cur ? 'on' : '';
+    b.textContent = (chosen && v === cur ? '✓ ' : '') + v.name.replace(/\s*\((.*?)\)/g, (m, x) => /enhanced|premium|natural/i.test(x) ? ' ⭐' : '').trim() + ' · ' + v.lang;
+    b.onclick = () => { store.set('voice_en', v.name); store.set('badVoices', badVoices().filter(n => n !== v.name)); say('Find the fish. Fish. Fan. Fun.', 2); voicePicker(); };
     box.appendChild(b);
   });
   $('voiceHelp').querySelector('.voices')?.remove();
