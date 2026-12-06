@@ -4,6 +4,13 @@ A small learning and games app for Livia and Liana. It works offline and runs on
 The app is in Kurdish (Sorani), Arabic and English.
 
 ## What's inside
+- 🎓 **Exam practice** for the final English exam (Phonics book Units 1–2, Pupil's Book and Workbook Units 3–4):
+  - Practice for each book in the same question types as the books: missing letters, circle the name, odd one out, unscramble, a or an, words in order, choose A or B, fast or slow, colours, He is / She is / I am, Is he …? Is she …?, capital letters, poems, write the letter, short i / short o, and listening.
+  - ✍️ **Dictation:** hear a word and write it.
+  - ⏱️ **Practice exam:** 20 questions from all 3 books in 20 minutes, with no help. At the end she sees her score for each book and every mistake with the right answer.
+  - 🔁 **My mistakes:** questions she got wrong come back until she gets them right.
+  - The books' new words (ship, motorbike, princess, clown, jam, cap …) are also in the English games.
+  - In 👪 Parents › 🎓 **Exam readiness:** set the exam date (the countdown shows on the menu), and see each girl's level (🟢 ready / 🟡 nearly / 🔴 needs practice), her score for each book, her test results and her tricky words.
 - **Two profiles.** Each girl has her own stars and sticker collection.
 - 📚 **English** has three skills, each with games for **letters** and for **words**:
   - 📖 **Reading:** letter bubbles (pop every "b"), letter → picture, capital/small match · read a word → pick the picture, picture → pick the word, "Is it a …?" yes/no.

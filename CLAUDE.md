@@ -28,6 +28,7 @@ Plain HTML/CSS/JS, no build step, works offline (PWA). UI is **English only** (`
 12. `rewards.js` — 🐣 pet that grows from stars, 🎁 treasure chest rewards.
 13. `map.js` — 🗺️ adventure map: book units as islands with 3 stars each.
 14. `study.js` — ✅ "Did they study?" daily check for parents (right/wrong answers per day, last 14 days).
+15. `exam.js` — 🎓 Exam practice for the final English exam (menu tile after 📅 Today). Content from the 3 books (Phonics book Units 1–2 short-a families; Pupil's Book + Workbook Units 3 "Good morning!" and 4 "Bella and Biffo"): `EXF` = question formats per book (`ph`, `u3`, `u4`), each a generator returning plain-data questions (`type` mc / build / type). Practice rounds with feedback, ✍️ dictation, ⏱️ 20-question / 20-minute practice exam (no feedback, then score + mistake review), 🔁 my mistakes, 🎓 Exam readiness in Parents (exam date + countdown, level, per-book %, tricky words), a line in the teacher report. Also adds the books' words to `UNITS` / `ALL_WORDS`. Storage: `exst_<id>`, `exmiss_<id>`, `exmock_<id>`, `examDate`. Class names are prefixed `ex…` because `.item` and `.scene` already exist in other files.
 
 A wrong answer now costs a star, but earned stickers and dress-up items are kept. Some of these features were added from another chat directly on `main` — always `git fetch origin main` and merge before starting.
 
@@ -45,5 +46,5 @@ No test suite. Check changes with Playwright (pre-installed) against `file:///�
 ### Publishing
 Work on branch `claude/app-livia-liana-8asw44`, then fast-forward `main` to it (`git push origin HEAD:main` after checking `git merge-base --is-ancestor origin/main HEAD`). Pages updates in about a minute; verify with `curl` on the live URL.
 
-## Next task (open)
-The twins have a **final English exam covering 3 books**. The exam file and the 3 books are on the owner's laptop in the **"Ari story" folder on the desktop**. Read them, report what they contain, then add an exam-practice section: practice tests in the same question formats, the 3 books' words/units in the existing games, dictation, a timed mock exam with mistake review, and exam readiness on the Parents page.
+## Exam practice (done, Dec 2026)
+The exam material is on the owner's laptop in Desktop › **Ari stories › Exam** (phone photos, HEIC): `Phonics` (pp. 6–23, Units 1–2), `pupils book` (pp. 40–57, Units 3–4, Revision 1, Project 1), `work book` (pp. 22–41, Units 3–4). There is no separate exam paper. Built as `exam.js` (see file list). If the owner photographs more pages (e.g. Phonics Unit 3), add them as new entries in `EXF` / `DICT`.
