@@ -24,6 +24,12 @@ Plain HTML/CSS/JS, no build step, works offline (PWA). UI is **English only** (`
 8. `languages.js` — 🔤 Kurdish alphabet + Arabic letters (learn, find, listen, trace; Kurdish audio = parent recordings stored on device).
 9. `fun.js` — 🎉 sticker album, dress-up, colouring pages, piano + songs.
 10. `parent.js` — 👪 Parents area behind a multiplication check: progress page, daily time limit + break screen, voice test, photos, Kurdish recordings.
+11. `school.js` — 🏫 homework set by a parent (checklist + teacher stamp), weekly ✏️ spelling words (look-say-cover-write + test), report for the teacher.
+12. `rewards.js` — 🐣 pet that grows from stars, 🎁 treasure chest rewards.
+13. `map.js` — 🗺️ adventure map: book units as islands with 3 stars each.
+14. `study.js` — ✅ "Did they study?" daily check for parents (right/wrong answers per day, last 14 days).
+
+A wrong answer now costs a star, but earned stickers and dress-up items are kept. Some of these features were added from another chat directly on `main` — always `git fetch origin main` and merge before starting.
 
 Later files extend earlier ones by wrapping functions (`renderHome`, `renderMenu`, `startEnglish`) or pushing to `GAMES` / `SKILLS`.
 
