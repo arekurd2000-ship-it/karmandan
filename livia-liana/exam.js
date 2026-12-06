@@ -20,7 +20,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   .exhead{width:100%;max-width:520px;display:grid;gap:8px}
   .exbanner{background:var(--card);border-radius:20px;padding:10px 14px;box-shadow:0 3px 0 var(--line);font-weight:800;text-align:center}
   .exbanner b{color:var(--me)}
-  .exins{font-size:20px;font-weight:900;direction:ltr;max-width:520px}
+  .exins{font-size:20px;font-weight:900;direction:ltr;max-width:520px;display:flex;align-items:center;gap:10px;justify-content:center;text-align:left}
+  .exins .exsay{flex:none;width:48px;height:48px;font-size:24px}
   .exstim{direction:ltr;display:grid;justify-items:center;gap:10px;max-width:520px}
   .exprog{font-size:14px;font-weight:800;color:var(--muted);direction:ltr}
   .exprog .bar2{height:8px;border-radius:4px;background:var(--line);overflow:hidden;width:220px;margin:4px auto 0}
@@ -204,7 +205,7 @@ const EXF = {
     } },
     { id: 'sight', icon: '👀', name: 'Sight words', gen: () => {
       const s = pick(SIGHT);
-      return { type: 'mc', ins: 'Read. Choose the missing word.', html: `<div class="bubble">${s[0].replace('___', '<u></u>')}</div>`,
+      return { type: 'mc', ins: 'Read. Choose the missing word.', read: s[0], html: `<div class="bubble">${s[0].replace('___', '<u></u>')}</div>`,
         opts: shuffle([s[1], ...s[2]]), ans: s[1], after: s[0].replace('___', s[1]) };
     } },
     { id: 'famw', icon: '🔍', name: 'Spot the family', gen: () => {
@@ -220,7 +221,7 @@ const EXF = {
   u3: [
     { id: 'aan', icon: '🅰️', name: 'a or an', gen: () => {
       const w = pick(AAN);
-      return { type: 'mc', ins: 'Write a or an.', html: `${bigPic(U3N[w])}<div class="engq"><u style="text-decoration:none;border-bottom:4px solid var(--me);padding:0 18px"></u> ${w}</div>`,
+      return { type: 'mc', ins: 'Write a or an.', read: `___ ${w}`, html: `${bigPic(U3N[w])}<div class="engq"><u style="text-decoration:none;border-bottom:4px solid var(--me);padding:0 18px"></u> ${w}</div>`,
         opts: ['a', 'an'], ans: an(w), after: `${an(w)} ${w}` };
     } },
     { id: 'jumble', icon: '🧱', name: 'Words in order', gen: () => {
@@ -229,12 +230,12 @@ const EXF = {
     } },
     { id: 'reply', icon: '💬', name: 'Choose A or B', gen: () => {
       const g = pick(GREET), opts = shuffle([g[1], g[2]]);
-      return { type: 'mc', ins: 'Read and choose A or B.', html: `<div class="pic" style="font-size:60px">🧒</div><div class="bubble">${g[0]}</div>`,
+      return { type: 'mc', ins: 'Read and choose A or B.', read: g[0], html: `<div class="pic" style="font-size:60px">🧒</div><div class="bubble">${g[0]}</div>`,
         opts, ans: g[1], lab: { [opts[0]]: `A&nbsp;&nbsp;${opts[0]}`, [opts[1]]: `B&nbsp;&nbsp;${opts[1]}` }, after: g[1] };
     } },
     { id: 'convo', icon: '🗨️', name: 'Complete the talk', gen: () => {
       const c = pick(CONVO);
-      return { type: 'mc', ins: 'Complete the conversation.', html: `<div class="bubble">${c[0].replace('___', '<u></u>')}</div>`,
+      return { type: 'mc', ins: 'Complete the conversation.', read: c[0], html: `<div class="bubble">${c[0].replace('___', '<u></u>')}</div>`,
         opts: shuffle([c[1], ...pickN(CONVO_BANK, 2, [c[1]])]), ans: c[1], after: c[0].replace('___', c[1]) };
     } },
     { id: 'fast', icon: '🐆', name: 'Fast or slow', gen: () => {
@@ -255,12 +256,12 @@ const EXF = {
     } },
     { id: 'colour', icon: '🖍️', name: 'Colour words', gen: () => {
       const cols = EXCOL.filter(c => !/^[aeiou]/.test(c)), n = pick(VEH), c = pick(cols);
-      return { type: 'mc', ins: 'Look and write the colour.', html: `<div class="pic">${cpic(U3N[n], c)}</div><div class="engq">It is a <u style="text-decoration:none;border-bottom:4px solid var(--me);padding:0 18px"></u> ${n}.</div>`,
+      return { type: 'mc', ins: 'Look and write the colour.', read: `It is a ___ ${n}.`, html: `<div class="pic">${cpic(U3N[n], c)}</div><div class="engq">It is a <u style="text-decoration:none;border-bottom:4px solid var(--me);padding:0 18px"></u> ${n}.</div>`,
         opts: shuffle([c, ...pickN(cols, 2, [c])]), ans: c, after: `It is a ${c} ${n}.`, word: c };
     } },
     { id: 'isit', icon: '❓', name: 'Is it a …?', gen: () => {
       const n = pick(VEH), yes = Math.random() < 0.5, shown = yes ? n : notSame(n, () => pick(VEH));
-      return { type: 'mc', ins: 'Look. Read and answer.', html: `${bigPic(U3N[shown])}<div class="engq">Is it ${an(n)} ${n}?</div>`, opts: YES_IT, ans: YES_IT[yes ? 0 : 1],
+      return { type: 'mc', ins: 'Look. Read and answer.', read: `Is it ${an(n)} ${n}?`, html: `${bigPic(U3N[shown])}<div class="engq">Is it ${an(n)} ${n}?</div>`, opts: YES_IT, ans: YES_IT[yes ? 0 : 1],
         after: yes ? `Yes, it is. It's ${an(n)} ${n}.` : `No, it isn't. It's ${an(shown)} ${shown}.` };
     } },
     { id: 'what', icon: '🚕', name: 'What is it?', gen: () => {
@@ -279,7 +280,7 @@ const EXF = {
     } },
     { id: 'same', icon: '🔤', name: 'Same letter', gen: () => {
       const g = pick(SAMEL), tgt = pick(g);
-      return { type: 'mc', ins: 'Find the same letter. Circle it.', html: `<div class="snd">${tgt}</div>`, opts: shuffle(g), ans: tgt };
+      return { type: 'mc', ins: 'Find the same letter. Circle it.', read: tgt, html: `<div class="snd">${tgt}</div>`, opts: shuffle(g), ans: tgt };
     } },
     { id: 'listen', icon: '👂', name: 'Listen', gen: () => {
       const n = pick(CNOUN), c = pick(EXCOL), c2 = notSame(c, () => pick(EXCOL)), n2 = notSame(n, () => pick(CNOUN));
@@ -302,21 +303,21 @@ const EXF = {
       const ans = me ? 'I am' : `${cap1(p.p)} is`;
       const html = me ? `<div class="pic"><span class="who">${p.pic}</span>${FEEL[f]}</div><div class="bubble"><u></u> ${f}.</div>`
         : `<div class="pic"><span class="who">${p.pic}</span>${FEEL[f]}</div><div class="engq"><u style="text-decoration:none;border-bottom:4px solid var(--me);padding:0 18px"></u> ${f}.</div>`;
-      return { type: 'mc', ins: me ? 'Write He is, She is or I am. (Who is talking?)' : 'Write He is, She is or I am.', html, opts: ['He is', 'She is', 'I am'], ans, after: `${ans} ${f}.` };
+      return { type: 'mc', ins: me ? 'Write He is, She is or I am. (Who is talking?)' : 'Write He is, She is or I am.', read: `___ ${f}.`, html, opts: ['He is', 'She is', 'I am'], ans, after: `${ans} ${f}.` };
     } },
     { id: 'isshe', icon: '❔', name: 'Is he …? Is she …?', gen: () => {
       if (Math.random() < 0.5) {
         const n = pick(NAMES), yes = Math.random() < 0.5, asked = yes ? n.n : pick(NAMES.filter(x => x.p === n.p && x !== n)).n, o = [`Yes, ${n.p} is.`, `No, ${n.p} isn't.`];
-        return { type: 'mc', ins: 'Look. Read and answer.', html: `${bigPic(n.pic)}<div class="engq">Is ${n.p} ${asked}?</div>`, opts: o, ans: o[yes ? 0 : 1],
+        return { type: 'mc', ins: 'Look. Read and answer.', read: `Is ${n.p} ${asked}?`, html: `${bigPic(n.pic)}<div class="engq">Is ${n.p} ${asked}?</div>`, opts: o, ans: o[yes ? 0 : 1],
           after: yes ? `Yes, ${n.p} is. ${cap1(n.p)} is ${n.n}.` : `No, ${n.p} isn't. ${cap1(n.p)} is ${n.n}.` };
       }
       const p = pick(PPL), f = pick(Object.keys(FEEL)), yes = Math.random() < 0.5, asked = yes ? f : (f === 'happy' ? 'sad' : 'happy'), o = [`Yes, ${p.p} is.`, `No, ${p.p} isn't.`];
-      return { type: 'mc', ins: 'Look. Read and answer.', html: `<div class="pic"><span class="who">${p.pic}</span>${FEEL[f]}</div><div class="engq">Is ${p.p} ${asked}?</div>`,
+      return { type: 'mc', ins: 'Look. Read and answer.', read: `Is ${p.p} ${asked}?`, html: `<div class="pic"><span class="who">${p.pic}</span>${FEEL[f]}</div><div class="engq">Is ${p.p} ${asked}?</div>`,
         opts: o, ans: o[yes ? 0 : 1], after: yes ? `Yes, ${p.p} is.` : `No, ${p.p} isn't. ${cap1(p.p)} is ${f}.` };
     } },
     { id: 'ami', icon: '👑', name: 'Am I …?', gen: () => {
       const n = pick(NAMES), yes = Math.random() < 0.5, asked = yes ? n.n : notSame(n.n, () => pick(NAMES).n), o = ['Yes, you are.', "No, you aren't."];
-      return { type: 'mc', ins: 'Look. Answer the question.', html: `${bigPic(n.pic)}<div class="bubble">Am I ${asked}?</div>`, opts: o, ans: o[yes ? 0 : 1],
+      return { type: 'mc', ins: 'Look. Answer the question.', read: `Am I ${asked}?`, html: `${bigPic(n.pic)}<div class="bubble">Am I ${asked}?</div>`, opts: o, ans: o[yes ? 0 : 1],
         after: yes ? `Yes, you are. You are ${n.n}.` : `No, you aren't. You are ${n.n}.` };
     } },
     { id: 'capital', icon: '🔠', name: 'Capital letters', gen: () => {
@@ -327,7 +328,7 @@ const EXF = {
     { id: 'poem', icon: '📜', name: 'Poem: choose', gen: () => {
       const p = pick(POEMS), gi = rnd(p.lines.length), g = p.lines[gi];
       const txt = p.lines.map((l, i) => i === gi ? `${l[0]}<u></u>${l[3]}` : `${l[0]}${l[1]}${l[3]}`).join('<br>');
-      return { type: 'mc', ins: 'Read the poem. Choose the right word or letter.', html: `${bigPic(p.pic)}<div class="poem">${txt}</div>`,
+      return { type: 'mc', ins: 'Read the poem. Choose the right word or letter.', read: p.lines.map((l, i) => i === gi ? `${l[0]}___${l[3]}` : l[0] + l[1] + l[3]).join(' '), html: `${bigPic(p.pic)}<div class="poem">${txt}</div>`,
         opts: shuffle([g[1], g[2]]), ans: g[1], after: p.lines.map(l => l[0] + l[1] + l[3]).join(' ') };
     } },
     { id: 'letters', icon: '🔡', name: 'Write the letter', gen: () => {
@@ -376,18 +377,44 @@ function exNote(q, ok, fromMistakes) {
   if (q.word) (ok ? window.noteHit : window.noteMiss)?.(q.word);
 }
 
+/* Say several bits one after the other (instruction, then question, then the listening word).
+   A newer call, or leaving the question screen, stops the rest. */
+let exSayId = 0;
+function exSaySeq(parts) {
+  const list = parts.filter(Boolean).map(s => String(s).replace(/_{2,}/g, 'blank')), id = ++exSayId, stage = $('stage').firstChild;
+  const next = i => {
+    if (i >= list.length || id !== exSayId || $('stage').firstChild !== stage || $('game').classList.contains('hidden')) return;
+    sayEn(list[i]);
+    const u = lastUtterance;
+    if (u && i + 1 < list.length) {
+      let goneOn = false;
+      // only go on if nothing else was said meanwhile (e.g. "Great job!" after a tap)
+      const go = () => { if (!goneOn && lastUtterance === u) { goneOn = true; setTimeout(() => next(i + 1), 250); } };
+      u.addEventListener('end', go);
+      setTimeout(() => { if (!speechSynthesis.speaking && !speechSynthesis.pending) go(); }, 6000);   // in case 'end' never comes
+    }
+  };
+  next(0);
+}
+
 /* ════════════ Showing one question ════════════
    mode 'practice': feedback, a wrong answer costs a star, try again until right.
    mode 'exam': one answer, no feedback, then Next.
    first(ok, given) is called once with the first answer; done() moves on. */
 function exShow(st, q, mode, first, done) {
-  st.appendChild(el('div', 'exins', q.ins));
+  // The instruction (and the question, when hearing it doesn't give the answer away) is read
+  // aloud, because the girls can't read the instructions well yet. 🔊 says it again.
+  const ins = el('div', 'exins');
+  const insBtn = el('button', 'speak exsay', '🔊'); insBtn.setAttribute('aria-label', 'Read the question');
+  insBtn.onclick = () => exSaySeq([q.ins, q.read]);
+  ins.append(insBtn, el('span', '', q.ins));
+  st.appendChild(ins);
   if (q.listen) {
-    const big = el('button', 'speak', '🔊'); big.style.width = big.style.height = '96px'; big.style.fontSize = '48px';
-    big.onclick = () => sayEn(q.say); st.appendChild(big);
+    const big = el('button', 'speak', '👂'); big.style.width = big.style.height = '96px'; big.style.fontSize = '48px';
+    big.setAttribute('aria-label', 'Listen'); big.onclick = () => exSaySeq([q.say]); st.appendChild(big);
     if (!voiceOK()) st.appendChild(el('div', 'note', t('noVoice')));
-    setTimeout(() => sayEn(q.say), 350);
   }
+  exSaySeq([q.ins, q.read, q.listen ? q.say : null]);
   if (q.html) st.appendChild(el('div', 'exstim', q.html));
   let answered = false;
   const next = el('button', 'exnext', 'Next ➡️'); next.disabled = true;
