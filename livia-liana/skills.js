@@ -102,7 +102,7 @@ function mc(options, correct, label, next, cls = '') {
         done = true; b.classList.add('ok'); streak++; addStars(streak % 5 === 0 ? 2 : 1); window.noteHit?.(correct);
         celebrate(streak % 5 === 0 ? '🔥' : '⭐', streak >= 3 ? `${t('great')} 🔥${num(streak)}` : t('great'));
         setTimeout(next, 1400);
-      } else { streak = 0; window.noteMiss?.(correct); b.classList.add('bad'); oops(); setTimeout(() => b.classList.remove('bad'), 450); }
+      } else { streak = 0; window.noteMiss?.(correct); b.classList.add('bad'); wrong(); setTimeout(() => b.classList.remove('bad'), 450); }
     };
     box.appendChild(b);
   });
@@ -205,7 +205,7 @@ function rBubbles() {
       if (ch === target) {
         b.classList.add('popped'); tone([700 + rnd(300)], 0.07, 'square');
         if (--left === 0) { streak++; addStars(1); celebrate('🫧', t('great')); setTimeout(again(rBubbles, 'reading'), 1400); }
-      } else { streak = 0; b.classList.add('bad'); oops(); setTimeout(() => b.classList.remove('bad'), 450); }
+      } else { streak = 0; b.classList.add('bad'); wrong(); setTimeout(() => b.classList.remove('bad'), 450); }
     };
     area.appendChild(b);
   });
@@ -271,7 +271,7 @@ function keyboard(word, onDone) {
       if (typed.length === word.length) {
         if (typed === word) onDone();
         else {
-          streak = 0; oops();
+          streak = 0; wrong();
           [...slots.children].forEach((s, i) => { if (typed[i] !== word[i]) s.classList.add('wrong'); });
           setTimeout(() => { typed = typed.slice(0, [...typed].findIndex((c, i) => c !== word[i])); paint(); }, 900);
         }
@@ -304,7 +304,7 @@ function spellTiles(st, word, onDone) {
     b.onclick = () => {
       if (b.disabled) return;
       if (ch === word[pos]) { slots.children[pos].textContent = ch; pos++; b.disabled = true; b.style.visibility = 'hidden'; pop(); if (pos === word.length) onDone(); }
-      else { streak = 0; b.classList.add('bad'); oops(); setTimeout(() => b.classList.remove('bad'), 450); }
+      else { streak = 0; b.classList.add('bad'); wrong(); setTimeout(() => b.classList.remove('bad'), 450); }
     };
     tiles.appendChild(b);
   });

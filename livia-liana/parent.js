@@ -85,6 +85,10 @@ function openParents() {
     box.appendChild(el('h2', '', `👪 ${t('parents')}`));
     const list = el('div', 'plist');
     const item = (txt, fn) => { const b = el('button', '', txt); b.onclick = () => { m.remove(); fn(); }; list.appendChild(b); };
+    item(`✅ ${t('studyCheck')}`, () => showStudy());
+    item(`📒 ${t('setHw')}`, showSetHomework);
+    item(`✏️ ${t('setSpell')}`, showSetSpelling);
+    item(`📄 ${t('report')}`, () => showReport());
     item(`📊 ${t('progress')}`, showProgress);
     item(`⏱️ ${t('timeLimit')}`, showTimeLimit);
     item(`🔊 ${t('voiceTest')}`, () => $('voiceTest').onclick());
@@ -110,7 +114,7 @@ function showProgress() {
     const mins = Math.round(store.get(`time_${k.id}_${today()}`, 0) / 60);
     const revs = REVISIONS.map(r => store.get(`rev${r.n}_${k.id}`, null)).map((v, i) => v === null ? '–' : `${v}/8`).join(' · ');
     const card = el('div', 'pcard ' + k.id, `<h3>${photoOf(k) ? `<img src="${photoOf(k)}" alt="">` : k.face} ${k.name}</h3>
-      <div class="stat"><span>⭐ ${t('stars')}</span><b>${st} · ${Math.floor(st / PER_STICKER)} 🖼️</b></div>
+      <div class="stat"><span>⭐ ${t('stars')}</span><b>${st} · ${Math.floor(bestStars(k.id) / PER_STICKER)} 🖼️</b></div>
       <div class="stat"><span>📅 🔥 ${t('daysRow')}</span><b>${daily.streak || 0} (${t('best')} ${daily.best || 0})</b></div>
       <div class="stat"><span>📒 ${t('wordsL')}</span><b>${learned} / ${ALL_WORDS.length}</b></div>
       <div class="stat"><span>📖 ${t('storiesR')}</span><b>${storiesRead} / ${STORIES.length}</b></div>
