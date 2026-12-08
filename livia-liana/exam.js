@@ -45,6 +45,11 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   .exline{min-height:58px;width:min(100%,460px);background:#fff;border-radius:16px;box-shadow:inset 0 0 0 3px var(--line);padding:10px 14px;font-size:24px;font-weight:800;direction:ltr;text-align:left}
   .exline.bad{box-shadow:inset 0 0 0 3px var(--bad);animation:shake .4s}
   .exline.ok{box-shadow:inset 0 0 0 3px var(--ok)}
+  .slots.exsm{flex-wrap:wrap;justify-content:center;gap:5px;max-width:100%}
+  .slots.exsm span{width:30px;height:46px;font-size:28px;border-bottom-width:4px}
+  .exwd{display:flex;gap:inherit}
+  .slots.exsm{row-gap:10px}
+  .slots span.gap{width:14px!important;border:0}
   .slots span.pre{color:var(--muted);border-color:var(--line)}
   .exnext{padding:14px 30px;border-radius:22px;background:var(--me);color:#fff;font-size:22px;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.15)}
   .exnext:disabled{opacity:.35}
@@ -146,6 +151,23 @@ const DICT = {
   u3: ['taxi', 'bus', 'car', 'van', 'bike', 'ship', 'boat', 'plane', 'train', 'lorry', 'bin', 'pin', 'tin', 'red', 'blue', 'pink', 'grey', 'brown', 'black', 'big', 'small', 'fast', 'slow', 'egg', 'apple'],
   u4: ['happy', 'sad', 'funny', 'pretty', 'old', 'new', 'long', 'thin', 'fat', 'short', 'clown', 'dog', 'fog', 'log', 'box', 'fox', 'snake', 'hat', 'boy', 'girl']
 };
+
+// 📝 Writing test: every word of the 3 books (lower case, no apostrophes), from 3 letters up to greetings
+const WT_PHRASES = ['good morning', 'good afternoon', 'hello', 'goodbye', 'thank you', 'how are you', 'very well', 'good night'];
+const WT_ALL = [...new Set([...DICT.ph, ...DICT.u3, ...DICT.u4,
+  'pig', 'wig', 'fig', 'bin', 'pin', 'tin', 'doll', 'book', 'ball', 'kitten', 'rabbit', 'chair', 'orange', 'insect', 'umbrella',
+  'motorbike', 'yellow', 'green', 'purple', 'white', 'princess', 'balloon', 'fish', 'snake', 'big', 'small', 'grey', 'man', 'mum',
+  'dad', 'not', 'yes', 'no', 'he', 'she', 'it', 'is', 'am', 'and'])].filter(w => /^[a-z]+$/.test(w));
+const WT_GROUPS = {
+  w3: { icon: '🐣', name: 'Small words', sub: '2–3 letters', words: WT_ALL.filter(w => w.length <= 3) },
+  w4: { icon: '🐥', name: 'Middle words', sub: '4–5 letters', words: WT_ALL.filter(w => w.length >= 4 && w.length <= 5) },
+  w6: { icon: '🦅', name: 'Long words', sub: 'clown · princess · umbrella …', words: WT_ALL.filter(w => w.length >= 6).concat(['clown']) },
+  wp: { icon: '👋', name: 'Greetings', sub: 'good morning · good afternoon …', words: WT_PHRASES }
+};
+WT_GROUPS.w4.words = WT_GROUPS.w4.words.filter(w => w !== 'clown');
+const wtQ = w => ({ sec: 'dict', fmt: 'wtest', type: 'type', listen: true, say: w, ins: 'Listen and write.', ans: w, word: w });
+// every word once: small words first, then longer ones, greetings last
+const wtSet = keys => keys.flatMap(k => shuffle([...WT_GROUPS[k].words]).map(wtQ));
 
 const EXSEC = {
   ph: { icon: '🔤', name: 'Phonics book', sub: '-ad -ag -am -an -ap -at', bg: '#fff3d6' },
@@ -479,29 +501,38 @@ function exShow(st, q, mode, first, done) {
     st.appendChild(line); st.appendChild(tiles); st.appendChild(undo);
   } else {   // 'type': keyboard; the first `pre` letters are already written
     const word = q.ans, pre = q.pre || 0;
-    const slots = el('div', 'slots'); [...word].forEach((c, i) => slots.appendChild(el('span', i < pre ? 'pre' : '', i < pre ? c : '')));
+    // one box per letter; the boxes of each word stay together so a phrase only wraps between words
+    const slots = el('div', 'slots' + (word.length > 6 ? ' exsm' : '')), cells = [];
+    let wd = null;
+    [...word].forEach((c, i) => {
+      const sp = el('span', c === ' ' ? 'gap' : i < pre ? 'pre' : '', i < pre ? c : ''); cells.push(sp);
+      if (c === ' ') { slots.appendChild(sp); wd = null; return; }
+      if (!wd) { wd = el('div', 'exwd'); slots.appendChild(wd); }
+      wd.appendChild(sp);
+    });
     let typed = word.slice(0, pre), locked = false;
-    const paint = () => [...slots.children].forEach((s, i) => { s.textContent = typed[i] || ''; s.classList.remove('wrong'); });
+    const fillSpaces = () => { while (word[typed.length] === ' ') typed += ' '; };
+    const paint = () => cells.forEach((s, i) => { s.textContent = typed[i] || ''; s.classList.remove('wrong'); });
     const kb = el('div', 'kb');
     LETTERS.forEach(ch => {
       const b = el('button', '', ch);
       b.onclick = () => {
         if (locked || typed.length >= word.length) return;
-        typed += ch; pop(); paint();
+        typed += ch; fillSpaces(); pop(); paint();
         if (typed.length === word.length) {
           const ok = typed === word;
           if (mode === 'exam') q._given = typed;   // they may still change it before Next
           if (result(ok, typed)) { if (mode !== 'exam') locked = true; }
           else {
-            [...slots.children].forEach((s, i) => { if (typed[i] !== word[i]) s.classList.add('wrong'); });
+            cells.forEach((s, i) => { if (typed[i] !== word[i]) s.classList.add('wrong'); });
             locked = true;
-            setTimeout(() => { const k = [...typed].findIndex((c, i) => c !== word[i]); typed = typed.slice(0, Math.max(pre, k)); paint(); locked = false; }, 1000);
+            setTimeout(() => { const k = [...typed].findIndex((c, i) => c !== word[i]); typed = typed.slice(0, Math.max(pre, k)); fillSpaces(); paint(); locked = false; }, 1000);
           }
         }
       };
       kb.appendChild(b);
     });
-    const del = el('button', 'del', '⌫'); del.onclick = () => { if (locked || typed.length <= pre) return; typed = typed.slice(0, -1); pop(); paint(); };
+    const del = el('button', 'del', '⌫'); del.onclick = () => { if (locked || typed.length <= pre) return; typed = typed.replace(/ +$/, '').slice(0, -1); pop(); paint(); };
     kb.appendChild(del);
     st.appendChild(slots); st.appendChild(kb);
   }
@@ -544,6 +575,7 @@ function startExam() {
   tile('⏱️', 'Practice exam', '20 questions · 20 minutes · all 3 books', '#ffe08a', mockIntro);
   ['ph', 'u3', 'u4'].forEach(k => tile(EXSEC[k].icon, EXSEC[k].name, EXSEC[k].sub, EXSEC[k].bg, () => exSection(k)));
   tile('✍️', 'Dictation', 'Listen and write the words', EXSEC.dict.bg, dictMenu);
+  tile('📝', 'Writing test', `Every word: cat → clown → princess → good morning · ${num(WT_ALL.length + WT_PHRASES.length)} words`, '#fff', wtMenu);
   const nm = exMisses().length;
   tile('🔁', 'My mistakes', nm ? `${num(nm)} to practise again` : 'No mistakes saved yet 🎉', '#f3e8ff', () => nm ? exMistakes() : celebrate('🎉', 'No mistakes to practise!'));
   st.appendChild(g);
@@ -616,6 +648,25 @@ function dictMenu() {
     g.appendChild(b);
   });
   st.appendChild(g);
+  backTo(startExam);
+}
+
+/* ──── 📝 Writing test: every word of the 3 books */
+function wtMenu() {
+  const st = screen(exTitle('📝 Writing test'));
+  st.style.justifyContent = 'flex-start';
+  st.appendChild(el('div', 'prompt', 'Listen. Write every word.'));
+  const g2 = el('div', 'skills');
+  const wt = (icon, name, sub, bg, keys) => {
+    const n = keys.reduce((a, k) => a + WT_GROUPS[k].words.length, 0);
+    const b = el('button', 'skill', `<i>${icon}</i><span>${name}<small>${sub} · ${num(n)} words</small></span>`);
+    b.style.background = bg;
+    b.onclick = () => { pop(); exPractice(`📝 ${name}`, () => wtSet(keys), wtMenu); };
+    g2.appendChild(b);
+  };
+  wt('📝', 'All the words', 'small → long → greetings', '#ffe08a', ['w3', 'w4', 'w6', 'wp']);
+  Object.entries(WT_GROUPS).forEach(([k, G]) => wt(G.icon, G.name, G.sub, '#fff', [k]));
+  st.appendChild(g2);
   backTo(startExam);
 }
 
